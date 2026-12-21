@@ -1,0 +1,323 @@
+// made from mesh_skinned.vert.slang by shader_tool, change that one
+// knows: GPU_SKIN_PALETTE_INSTANCED GPU_SKIN_TEXTURE IS_INSTANCED
+uniform sampler2D jointAnimTex;
+
+uniform int useJointAnimTex;
+uniform float skinAnimFrameCount;
+uniform mat4x4  jointTransforms[64];
+uniform mat4x4 projectionMatrix;
+uniform mat4x4 viewMatrix;
+float g_skinPaletteRow;
+
+void set_skin_palette_row_0(float paletteRow_0)
+{
+    g_skinPaletteRow = floor(paletteRow_0 + 0.0010000000474974513);
+    return;
+}
+
+float f16_to_f32_0(uint bits_0)
+{
+    uint sign_0 = (bits_0 >> 15) & 1U;
+    uint exponent_0 = (bits_0 >> 10) & 31U;
+    uint mantissa_0 = bits_0 & 1023U;
+    float _S1;
+    if(exponent_0 == 0U)
+    {
+        if(mantissa_0 == 0U)
+        {
+            if(sign_0 != 0U)
+            {
+                _S1 = -0.0;
+            }
+            else
+            {
+                _S1 = 0.0;
+            }
+            return _S1;
+        }
+        if(sign_0 != 0U)
+        {
+            _S1 = -1.0;
+        }
+        else
+        {
+            _S1 = 1.0;
+        }
+        return _S1 * (exp2((-14.0))) * (float(mantissa_0) / 1024.0);
+    }
+    if(exponent_0 == 31U)
+    {
+        if(mantissa_0 != 0U)
+        {
+            _S1 = (0.0 / 0.0);
+        }
+        else
+        {
+            if(sign_0 != 0U)
+            {
+                _S1 = (-1.0 / 0.0);
+            }
+            else
+            {
+                _S1 = (1.0 / 0.0);
+            }
+        }
+        return _S1;
+    }
+    return uintBitsToFloat(((sign_0 << 31) | ((exponent_0 + 112U) << 23)) | (mantissa_0 << 13));
+}
+
+vec2 unpack_f16_pair_0(float channel_0)
+{
+    uint word_0 = floatBitsToUint(channel_0);
+    return vec2(f16_to_f32_0(word_0 & 65535U), f16_to_f32_0(word_0 >> 16));
+}
+
+mat4x4 mat4_from_pos_quat_scale_0(vec3 t_0, vec4 q_0, float s_0)
+{
+    float _S2 = q_0.x;
+    float x2_0 = _S2 + _S2;
+    float _S3 = q_0.y;
+    float y2_0 = _S3 + _S3;
+    float _S4 = q_0.z;
+    float z2_0 = _S4 + _S4;
+    float xx_0 = _S2 * x2_0;
+    float yy_0 = _S3 * y2_0;
+    float zz_0 = _S4 * z2_0;
+    float xy_0 = _S2 * y2_0;
+    float xz_0 = _S2 * z2_0;
+    float yz_0 = _S3 * z2_0;
+    float _S5 = q_0.w;
+    float wx_0 = _S5 * x2_0;
+    float wy_0 = _S5 * y2_0;
+    float wz_0 = _S5 * z2_0;
+    mat4x4 m_0 = mat4x4(vec4(1.0 - (yy_0 + zz_0), xy_0 + wz_0, xz_0 - wy_0, 0.0), vec4(xy_0 - wz_0, 1.0 - (xx_0 + zz_0), yz_0 + wx_0, 0.0), vec4(xz_0 + wy_0, yz_0 - wx_0, 1.0 - (xx_0 + yy_0), 0.0), vec4(t_0, 1.0));
+    m_0[0].xyz = m_0[0].xyz * s_0;
+    m_0[1].xyz = m_0[1].xyz * s_0;
+    m_0[2].xyz = m_0[2].xyz * s_0;
+    return m_0;
+}
+
+mat4x4 fetch_joint_palette_transform_0(int joint_idx_0)
+{
+    ivec3 _S6 = ivec3(ivec2(joint_idx_0, int(g_skinPaletteRow)), 0);
+    vec4 texel_0 = (texelFetch((jointAnimTex), ((_S6)).xy, ((_S6)).z));
+    vec2 p01_0 = unpack_f16_pair_0(texel_0.x);
+    vec2 p2s_0 = unpack_f16_pair_0(texel_0.y);
+    vec2 q01_0 = unpack_f16_pair_0(texel_0.z);
+    vec2 q23_0 = unpack_f16_pair_0(texel_0.w);
+    return mat4_from_pos_quat_scale_0(vec3(p01_0.x, p01_0.y, p2s_0.x), normalize(vec4(q01_0.x, q01_0.y, q23_0.x, q23_0.y)), p2s_0.y);
+}
+
+mat4x4 fetch_joint_transform_0(int joint_idx_1)
+{
+    if((useJointAnimTex) == 0)
+    {
+        return jointTransforms[joint_idx_1];
+    }
+    return fetch_joint_palette_transform_0(joint_idx_1);
+}
+
+void skin_vectors_0(vec4 pos_vec_0, vec4 normal_vec_0, vec3 joint_indices_0, vec3 joint_weights_0, out vec4 skin_pos_0, out vec4 skin_normal_0)
+{
+    skin_pos_0 = vec4(0.0);
+    const vec3 skin_norm_0 = vec3(0.0);
+    vec3 norm_dir_0 = normal_vec_0.xyz;
+    float _S7 = joint_indices_0.x;
+    vec3 skin_norm_1;
+    if(_S7 != -1.0)
+    {
+        if((useJointAnimTex) != 0)
+        {
+            mat4x4 jm_0 = fetch_joint_transform_0(int(_S7));
+            float _S8 = joint_weights_0.x;
+            skin_pos_0 = skin_pos_0 + _S8 * (((jm_0) * (pos_vec_0)));
+            skin_norm_1 = _S8 * (((jm_0) * (vec4(norm_dir_0, 0.0)))).xyz;
+        }
+        else
+        {
+            mat4x4 jm_1 = fetch_joint_transform_0(int(_S7));
+            float _S9 = joint_weights_0.x;
+            skin_pos_0 = skin_pos_0 + _S9 * (((jm_1) * (pos_vec_0)));
+            skin_norm_1 = _S9 * (((jm_1) * (vec4(norm_dir_0, 0.0)))).xyz;
+        }
+    }
+    else
+    {
+        skin_norm_1 = skin_norm_0;
+    }
+    float _S10 = joint_indices_0.y;
+    if(_S10 != -1.0)
+    {
+        if((useJointAnimTex) != 0)
+        {
+            mat4x4 jm_2 = fetch_joint_transform_0(int(_S10));
+            float _S11 = joint_weights_0.y;
+            skin_pos_0 = skin_pos_0 + _S11 * (((jm_2) * (pos_vec_0)));
+            skin_norm_1 = skin_norm_1 + _S11 * (((jm_2) * (vec4(norm_dir_0, 0.0)))).xyz;
+        }
+        else
+        {
+            mat4x4 jm_3 = fetch_joint_transform_0(int(_S10));
+            float _S12 = joint_weights_0.y;
+            skin_pos_0 = skin_pos_0 + _S12 * (((jm_3) * (pos_vec_0)));
+            skin_norm_1 = skin_norm_1 + _S12 * (((jm_3) * (vec4(norm_dir_0, 0.0)))).xyz;
+        }
+    }
+    float _S13 = joint_indices_0.z;
+    if(_S13 != -1.0)
+    {
+        if((useJointAnimTex) != 0)
+        {
+            mat4x4 jm_4 = fetch_joint_transform_0(int(_S13));
+            float _S14 = joint_weights_0.z;
+            skin_pos_0 = skin_pos_0 + _S14 * (((jm_4) * (pos_vec_0)));
+            skin_norm_1 = skin_norm_1 + _S14 * (((jm_4) * (vec4(norm_dir_0, 0.0)))).xyz;
+        }
+        else
+        {
+            mat4x4 jm_5 = fetch_joint_transform_0(int(_S13));
+            float _S15 = joint_weights_0.z;
+            skin_pos_0 = skin_pos_0 + _S15 * (((jm_5) * (pos_vec_0)));
+            skin_norm_1 = skin_norm_1 + _S15 * (((jm_5) * (vec4(norm_dir_0, 0.0)))).xyz;
+        }
+    }
+    skin_normal_0 = vec4(skin_norm_1, 0.0);
+    return;
+}
+
+struct Placement_0
+{
+    vec3 pos_0;
+    mat3x3 scl_0;
+    vec4 rot_0;
+};
+
+struct VertexIn_0
+{
+    vec3 pos_1;
+    vec2 texCoord_0;
+    vec3 normal_0;
+    vec3 tangent_0;
+    vec3 jointIndices_0;
+    vec3 jointWeights_0;
+    vec3 tr_pos_0;
+    vec3 tr_scl0_0;
+    vec3 tr_scl1_0;
+    vec3 tr_scl2_0;
+    vec4 tr_rot_0;
+    vec4 clipvec_0;
+    vec4 params_0;
+};
+
+Placement_0 placement_0(VertexIn_0 vin_0)
+{
+    Placement_0 at_0;
+    at_0.pos_0 = vin_0.tr_pos_0;
+    at_0.scl_0 = mat3x3(vin_0.tr_scl0_0, vin_0.tr_scl1_0, vin_0.tr_scl2_0);
+    at_0.rot_0 = vin_0.tr_rot_0;
+    return at_0;
+}
+
+vec3 quatMultVec3_0(vec3 v_0, vec4 quattt_0)
+{
+    vec3 _S16 = quattt_0.xyz;
+    return v_0 + cross(_S16, cross(_S16, v_0) + v_0 * quattt_0.w) * 2.0;
+}
+
+vec4 place_0(vec4 pos_2, Placement_0 at_1)
+{
+    vec4 _S17 = pos_2;
+    _S17.xyz = (((pos_2.xyz) * (at_1.scl_0)));
+    _S17.xyz = quatMultVec3_0(_S17.xyz, at_1.rot_0);
+    _S17.xyz = _S17.xyz + at_1.pos_0;
+    return _S17;
+}
+
+struct MeshVaryings_0
+{
+    vec4 clip_0;
+    vec3 pass_world_pos_0;
+    vec3 pass_screen_pos_0;
+    vec3 pass_world_normal_0;
+    vec3 pass_world_tangent_0;
+    vec3 pass_world_bitangent_0;
+    vec2 pass_tex_coord_0;
+};
+
+MeshVaryings_0 mesh_vertex_0(vec4 pos_3, vec4 normal_1, vec3 tangent_1, vec2 tex_coord_0, Placement_0 at_2, mat4x4 view_0, mat4x4 projection_0)
+{
+    vec4 wpos_0 = place_0(pos_3, at_2);
+    vec3 wnorm_0 = quatMultVec3_0(normal_1.xyz, at_2.rot_0);
+    vec3 wtang_0 = quatMultVec3_0(tangent_1, at_2.rot_0);
+    MeshVaryings_0 vout_0;
+    vec3 _S18 = wpos_0.xyz / wpos_0.w;
+    vout_0.pass_world_pos_0 = _S18;
+    vec3 _S19 = normalize(wnorm_0 / normal_1.w);
+    vout_0.pass_world_normal_0 = _S19;
+    vout_0.pass_world_tangent_0 = wtang_0;
+    vout_0.pass_world_bitangent_0 = cross(_S19, wtang_0);
+    vout_0.pass_tex_coord_0 = tex_coord_0;
+    vec4 _S20 = vec4(_S18, 1.0);
+    vec4 seen_0 = (((view_0) * (_S20)));
+    vout_0.pass_screen_pos_0 = seen_0.xyz / seen_0.w;
+    vout_0.clip_0 = ((((((projection_0) * (view_0)))) * (_S20)));
+    return vout_0;
+}
+
+out vec3 pass_world_pos;
+
+out vec3 pass_screen_pos;
+
+out vec3 pass_world_normal;
+
+out vec3 pass_world_tangent;
+
+out vec3 pass_world_bitangent;
+
+out vec2 pass_tex_coord;
+
+layout(location = 0) in vec3 pos;
+
+layout(location = 1) in vec2 texCoord;
+
+layout(location = 2) in vec3 normal;
+
+layout(location = 3) in vec3 tangent;
+
+layout(location = 4) in vec3 jointIndices;
+
+layout(location = 5) in vec3 jointWeights;
+
+layout(location = 7) in vec3 tr_pos;
+
+layout(location = 8) in vec3 tr_scl0;
+
+layout(location = 9) in vec3 tr_scl1;
+
+layout(location = 10) in vec3 tr_scl2;
+
+layout(location = 11) in vec4 tr_rot;
+
+layout(location = 12) in vec4 clipvec;
+
+layout(location = 13) in vec4 params;
+
+void main()
+{
+    set_skin_palette_row_0(params.z);
+    vec4 pos_4;
+    vec4 normal_2;
+    skin_vectors_0(vec4(pos, 1.0), vec4(normal, 1.0), jointIndices, jointWeights, pos_4, normal_2);
+    VertexIn_0 _S21 = VertexIn_0(pos, texCoord, normal, tangent, jointIndices, jointWeights, tr_pos, tr_scl0, tr_scl1, tr_scl2, tr_rot, clipvec, params);
+    MeshVaryings_0 _S22 = mesh_vertex_0(pos_4, vec4(normalize(normal_2.xyz), 1.0), tangent, texCoord, placement_0(_S21), viewMatrix, projectionMatrix);
+    gl_Position = _S22.clip_0;
+    pass_world_pos = _S22.pass_world_pos_0;
+    pass_screen_pos = _S22.pass_screen_pos_0;
+    pass_world_normal = _S22.pass_world_normal_0;
+    pass_world_tangent = _S22.pass_world_tangent_0;
+    pass_world_bitangent = _S22.pass_world_bitangent_0;
+    pass_tex_coord = _S22.pass_tex_coord_0;
+    return;
+}
+

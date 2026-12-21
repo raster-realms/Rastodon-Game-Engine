@@ -1,0 +1,269 @@
+// made from m3d.frag.slang by shader_tool, change that one
+// knows: MATERIAL_PREVIEW_PASS
+uniform sampler2D texture0;
+
+uniform sampler2D map_D;
+
+uniform sampler2D map_Ke;
+
+uniform sampler2D map_N;
+
+uniform sampler2D map_Km;
+
+uniform vec4 m3d_maps;
+uniform vec4 m3d_maps_pbr;
+uniform vec3 offset0;
+uniform vec3 scale0;
+uniform vec4 Kd;
+uniform vec4 Ke;
+uniform float Km;
+uniform float d;
+uniform float Pr;
+uniform float Pm;
+struct SurfaceTargets_0
+{
+    vec4 fragPreviewColor_0;
+};
+
+SurfaceTargets_0 SurfaceTargets_x24init_0(vec4 fragPreviewColor_1)
+{
+    SurfaceTargets_0 _S1;
+    _S1.fragPreviewColor_0 = fragPreviewColor_1;
+    return _S1;
+}
+
+bool isGrey_0(vec3 c_0)
+{
+    float _S2 = c_0.y;
+    bool _S3;
+    if(_S2 == 0.0)
+    {
+        _S3 = (c_0.z) == 0.0;
+    }
+    else
+    {
+        _S3 = false;
+    }
+    if(_S3)
+    {
+        _S3 = true;
+    }
+    else
+    {
+        if((abs(c_0.x - _S2)) < 0.029999999329447746)
+        {
+            _S3 = (abs(_S2 - c_0.z)) < 0.029999999329447746;
+        }
+        else
+        {
+            _S3 = false;
+        }
+    }
+    return _S3;
+}
+
+struct MeshVaryings_0
+{
+    vec4 clip_0;
+    vec3 pass_world_pos_0;
+    vec3 pass_screen_pos_0;
+    vec3 pass_world_normal_0;
+    vec3 pass_world_tangent_0;
+    vec3 pass_world_bitangent_0;
+    vec2 pass_tex_coord_0;
+};
+
+float pointOrder_0(MeshVaryings_0 pin_0)
+{
+    ivec2 p_0 = ivec2(pin_0.clip_0.xy) & 3;
+    int _S4 = p_0.y;
+    int _S5 = (p_0.x) ^ _S4;
+    return (float((_S5 & 1) * 8 + (_S4 & 1) * 4 + ((_S5 >> 1) & 1) * 2 + ((_S4 >> 1) & 1)) + 0.5) / 16.0;
+}
+
+layout(location = 0) out vec4 entryPointParam_main_fragPreviewColor_0;
+
+in vec3 pass_world_pos;
+
+in vec3 pass_screen_pos;
+
+in vec3 pass_world_normal;
+
+in vec3 pass_world_tangent;
+
+in vec3 pass_world_bitangent;
+
+in vec2 pass_tex_coord;
+
+vec3 pictureNormal_0(vec2 _S6)
+{
+    vec3 whole_0 = (textureLod((map_N), (_S6), (20.0))).xyz;
+    float _S7 = whole_0.z;
+    bool _S8;
+    if(_S7 > 0.60000002384185791)
+    {
+        _S8 = _S7 > (whole_0.x + 0.15000000596046448);
+    }
+    else
+    {
+        _S8 = false;
+    }
+    if(_S8)
+    {
+        _S8 = _S7 > (whole_0.y + 0.15000000596046448);
+    }
+    else
+    {
+        _S8 = false;
+    }
+    if(_S8)
+    {
+        return (texture((map_N), (_S6))).xyz * 2.0 - 1.0;
+    }
+    vec3 grey_0;
+    if(isGrey_0(whole_0))
+    {
+        grey_0 = vec3(1.0, 0.0, 0.0);
+    }
+    else
+    {
+        grey_0 = vec3(0.30000001192092896, 0.60000002384185791, 0.10000000149011612);
+    }
+    ivec2 _S9 = (textureSize((map_N), 0));
+    vec2 px_0 = 1.0 / vec2(_S9);
+    vec2 _S10 = vec2(px_0.x, 0.0);
+    vec2 _S11 = vec2(0.0, px_0.y);
+    return vec3(- dot((texture((map_N), (_S6 + _S10))).xyz - (texture((map_N), (_S6 - _S10))).xyz, grey_0) * 2.0, - dot((texture((map_N), (_S6 - _S11))).xyz - (texture((map_N), (_S6 + _S11))).xyz, grey_0) * 2.0, 1.0);
+}
+
+vec3 pictureNormal_1(vec2 _S12)
+{
+    vec3 whole_1 = (textureLod((map_Km), (_S12), (20.0))).xyz;
+    float _S13 = whole_1.z;
+    bool _S14;
+    if(_S13 > 0.60000002384185791)
+    {
+        _S14 = _S13 > (whole_1.x + 0.15000000596046448);
+    }
+    else
+    {
+        _S14 = false;
+    }
+    if(_S14)
+    {
+        _S14 = _S13 > (whole_1.y + 0.15000000596046448);
+    }
+    else
+    {
+        _S14 = false;
+    }
+    if(_S14)
+    {
+        return (texture((map_Km), (_S12))).xyz * 2.0 - 1.0;
+    }
+    vec3 grey_1;
+    if(isGrey_0(whole_1))
+    {
+        grey_1 = vec3(1.0, 0.0, 0.0);
+    }
+    else
+    {
+        grey_1 = vec3(0.30000001192092896, 0.60000002384185791, 0.10000000149011612);
+    }
+    ivec2 _S15 = (textureSize((map_Km), 0));
+    vec2 px_1 = 1.0 / vec2(_S15);
+    vec2 _S16 = vec2(px_1.x, 0.0);
+    vec2 _S17 = vec2(0.0, px_1.y);
+    return vec3(- dot((texture((map_Km), (_S12 + _S16))).xyz - (texture((map_Km), (_S12 - _S16))).xyz, grey_1) * 2.0, - dot((texture((map_Km), (_S12 - _S17))).xyz - (texture((map_Km), (_S12 + _S17))).xyz, grey_1) * 2.0, 1.0);
+}
+
+void main()
+{
+    SurfaceTargets_0 pout_0 = SurfaceTargets_x24init_0(vec4(0.0));
+    vec2 st_0 = pass_tex_coord * scale0.xy + vec2(0.5) - scale0.xy * 0.5 + offset0.xy;
+    vec2 uv_0 = vec2(st_0.x, 1.0 - st_0.y);
+    vec4 tex_0 = (texture((texture0), (uv_0)));
+    ivec2 _S18 = (textureSize((texture0), 0));
+    vec3 outp_col_0;
+    if((_S18.x) > 1)
+    {
+        outp_col_0 = tex_0.xyz;
+    }
+    else
+    {
+        outp_col_0 = tex_0.xyz * Kd.xyz;
+    }
+    bool _S19;
+    float cut_0;
+    if((m3d_maps.x) > 0.5)
+    {
+        vec4 a_0 = (texture((map_D), (uv_0)));
+        float _S20 = a_0.w;
+        if(_S20 < 1.0)
+        {
+            _S19 = true;
+        }
+        else
+        {
+            _S19 = !isGrey_0(a_0.xyz);
+        }
+        if(_S19)
+        {
+            cut_0 = _S20;
+        }
+        else
+        {
+            cut_0 = a_0.x;
+        }
+    }
+    else
+    {
+        cut_0 = 1.0;
+    }
+    if(cut_0 < 0.5)
+    {
+        _S19 = true;
+    }
+    else
+    {
+        MeshVaryings_0 _S21 = MeshVaryings_0(gl_FragCoord, pass_world_pos, pass_screen_pos, pass_world_normal, pass_world_tangent, pass_world_bitangent, pass_tex_coord);
+        _S19 = (d) <= (pointOrder_0(_S21));
+    }
+    if(_S19)
+    {
+        discard;
+    }
+    vec3 _S22 = Ke.xyz;
+    vec3 glow_0;
+    if((m3d_maps.y) > 0.5)
+    {
+        glow_0 = (texture((map_Ke), (uv_0))).xyz;
+    }
+    else
+    {
+        glow_0 = _S22;
+    }
+    if((m3d_maps.z) > 0.5)
+    {
+        _S19 = true;
+    }
+    else
+    {
+        _S19 = (m3d_maps.w) > 0.5;
+    }
+    if(_S19)
+    {
+        if((m3d_maps.z) > 0.5)
+        {
+            vec3 _S23 = pictureNormal_0(uv_0);
+        }
+        else
+        {
+            vec3 _S24 = pictureNormal_1(uv_0);
+        }
+    }
+    pout_0.fragPreviewColor_0 = vec4(outp_col_0 + glow_0, 1.0);
+    entryPointParam_main_fragPreviewColor_0 = pout_0.fragPreviewColor_0;
+    return;
+}
+

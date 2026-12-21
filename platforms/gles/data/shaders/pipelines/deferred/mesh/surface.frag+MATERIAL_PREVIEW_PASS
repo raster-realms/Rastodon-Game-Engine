@@ -1,0 +1,64 @@
+// made from surface.frag.slang by shader_tool, change that one
+// knows: MATERIAL_PREVIEW_PASS SURFACE_MODEL_M3D
+uniform sampler2D texture0;
+
+uniform vec4 Kd;
+uniform vec3 campos;
+uniform float t;
+uniform float dt;
+struct SurfaceTargets_0
+{
+    vec4 fragPreviewColor_0;
+};
+
+SurfaceTargets_0 SurfaceTargets_x24init_0(vec4 fragPreviewColor_1)
+{
+    SurfaceTargets_0 _S1;
+    _S1.fragPreviewColor_0 = fragPreviewColor_1;
+    return _S1;
+}
+
+vec3 surface_sample_albedo_0(vec2 pass_tex_coord_0)
+{
+    return (texture((texture0), (pass_tex_coord_0))).xyz * Kd.xyz;
+}
+
+struct MeshVaryings_0
+{
+    vec4 clip_0;
+    vec3 pass_world_pos_0;
+    vec3 pass_screen_pos_0;
+    vec3 pass_world_normal_0;
+    vec3 pass_world_tangent_0;
+    vec3 pass_world_bitangent_0;
+    vec2 pass_tex_coord_1;
+};
+
+SurfaceTargets_0 surface_out_0(MeshVaryings_0 pin_0, vec3 colour_0)
+{
+    SurfaceTargets_0 pout_0 = SurfaceTargets_x24init_0(vec4(0.0));
+    pout_0.fragPreviewColor_0 = vec4(colour_0, 1.0);
+    return pout_0;
+}
+
+layout(location = 0) out vec4 entryPointParam_main_fragPreviewColor_0;
+
+in vec3 pass_world_pos;
+
+in vec3 pass_screen_pos;
+
+in vec3 pass_world_normal;
+
+in vec3 pass_world_tangent;
+
+in vec3 pass_world_bitangent;
+
+in vec2 pass_tex_coord;
+
+void main()
+{
+    MeshVaryings_0 _S2 = MeshVaryings_0(gl_FragCoord, pass_world_pos, pass_screen_pos, pass_world_normal, pass_world_tangent, pass_world_bitangent, pass_tex_coord);
+    entryPointParam_main_fragPreviewColor_0 = surface_out_0(_S2, surface_sample_albedo_0(pass_tex_coord)).fragPreviewColor_0;
+    return;
+}
+

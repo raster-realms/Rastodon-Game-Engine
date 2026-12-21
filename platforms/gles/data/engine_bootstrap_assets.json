@@ -1,0 +1,393 @@
+{
+  "fonts": [
+    {
+      "name": "__default_font",
+      "file": "test.ttf"
+    }
+  ],
+  "shadercodes": [
+    {
+      "name": "__debug_vert",
+      "file": "./shaders/pipelines/deferred/debug/debug.vert",
+      "type": "vert"
+    },
+    {
+      "name": "__debug_frag",
+      "file": "./shaders/pipelines/deferred/debug/debug.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__light_frag",
+      "file": "./shaders/pipelines/deferred/lights/light.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__ui_vert",
+      "file": "./shaders/common/ui/ui.vert",
+      "type": "vert"
+    },
+    {
+      "name": "__screen_vert",
+      "file": "./shaders/common/screen/screen.vert",
+      "type": "vert"
+    },
+    {
+      "name": "__ui_frag",
+      "file": "./shaders/common/ui/ui.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__editor_buf_preview_frag",
+      "file": "./shaders/common/screen/buffer_preview.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__trail_vert",
+      "file": "./shaders/pipelines/deferred/effects/trail.vert",
+      "type": "vert"
+    },
+    {
+      "name": "__trail_frag",
+      "file": "./shaders/pipelines/deferred/effects/trail.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__particle_emitter_vert",
+      "file": "./shaders/pipelines/deferred/effects/particle.vert",
+      "type": "vert"
+    },
+    {
+      "name": "__particle_emitter_frag",
+      "file": "./shaders/pipelines/deferred/effects/particle.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__particle_advect_frag",
+      "file": "./shaders/pipelines/deferred/effects/particle_advect.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__decal_vert",
+      "file": "./shaders/pipelines/deferred/effects/decal.vert",
+      "type": "vert"
+    },
+    {
+      "name": "__decal_frag",
+      "file": "./shaders/pipelines/deferred/effects/decal.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__billboard_pool_vert",
+      "file": "./shaders/pipelines/deferred/effects/billboard.vert",
+      "type": "vert"
+    },
+    {
+      "name": "__billboard_pool_frag",
+      "file": "./shaders/pipelines/deferred/effects/billboard.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__default_vert",
+      "file": "./shaders/common/mesh/mesh.vert",
+      "type": "vert"
+    },
+    {
+      "name": "__default_instanced_vert",
+      "file": "./shaders/common/mesh/mesh.vert",
+      "type": "vert",
+      "defines": {
+        "IS_INSTANCED": 1
+      },
+      "instanced_rendering": true
+    },
+    {
+      "name": "__default_skinned_instanced_vert",
+      "file": "./shaders/common/mesh/mesh_skinned.vert",
+      "type": "vert",
+      "defines": {
+        "IS_INSTANCED": 1,
+        "GPU_SKIN_TEXTURE": 1,
+        "GPU_SKIN_PALETTE_INSTANCED": 1
+      },
+      "instanced_rendering": true
+    },
+    {
+      "name": "__default_skinned_shadow_instanced_vert",
+      "file": "./shaders/common/mesh/mesh_skinned_depth.vert",
+      "type": "vert",
+      "defines": {
+        "IS_INSTANCED": 1,
+        "GPU_SKIN_TEXTURE": 1,
+        "GPU_SKIN_PALETTE_INSTANCED": 1
+      },
+      "instanced_rendering": true
+    },
+    {
+      "name": "__shadowtrace_frag",
+      "file": "./shaders/common/mesh/depth_only.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__surface_frag_generic",
+      "file": "./shaders/pipelines/deferred/mesh/surface.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__m3d_frag",
+      "file": "./shaders/pipelines/deferred/mesh/m3d.frag",
+      "type": "frag"
+    },
+    {
+      "name": "__surface_frag_m3d",
+      "file": "./shaders/pipelines/deferred/mesh/surface.frag",
+      "type": "frag",
+      "defines": {
+        "SURFACE_MODEL_M3D": 1
+      }
+    }
+  ],
+  "shaderprograms": [
+    {
+      "name": "__debug_sprog",
+      "vertcode": "__debug_vert",
+      "fragcode": "__debug_frag"
+    },
+    {
+      "name": "__light_proj_sprog",
+      "vertcode": "__screen_vert",
+      "fragcode": "__light_frag"
+    },
+    {
+      "name": "__ui_sprog",
+      "vertcode": "__ui_vert",
+      "fragcode": "__ui_frag"
+    },
+    {
+      "name": "__editor_buf_preview_sprog",
+      "vertcode": "__screen_vert",
+      "fragcode": "__editor_buf_preview_frag"
+    },
+    {
+      "name": "__trail_sprog",
+      "vertcode": "__trail_vert",
+      "fragcode": "__trail_frag"
+    },
+    {
+      "name": "__particle_emitter_sprog",
+      "vertcode": "__particle_emitter_vert",
+      "fragcode": "__particle_emitter_frag"
+    },
+    {
+      "name": "__particle_advect_sprog",
+      "vertcode": "__screen_vert",
+      "fragcode": "__particle_advect_frag"
+    },
+    {
+      "name": "__decal_sprog",
+      "vertcode": "__decal_vert",
+      "fragcode": "__decal_frag"
+    },
+    {
+      "name": "__billboard_pool_sprog",
+      "vertcode": "__billboard_pool_vert",
+      "fragcode": "__billboard_pool_frag"
+    },
+    {
+      "name": "__surface_generic_sprog",
+      "vertcode": "__default_instanced_vert",
+      "fragcode": {
+        "render": "__surface_frag_generic",
+        "shadow": "__shadowtrace_frag"
+      }
+    },
+    {
+      "name": "__surface_generic_skinned_sprog",
+      "vertcode": "__default_skinned_instanced_vert",
+      "shadowvertcode": "__default_skinned_shadow_instanced_vert",
+      "fragcode": {
+        "render": "__surface_frag_generic",
+        "shadow": "__shadowtrace_frag"
+      }
+    },
+    {
+      "name": "__m3d_sprog",
+      "vertcode": "__default_instanced_vert",
+      "fragcode": {
+        "render": "__m3d_frag",
+        "shadow": "__shadowtrace_frag"
+      }
+    },
+    {
+      "name": "__m3d_skinned_sprog",
+      "vertcode": "__default_skinned_instanced_vert",
+      "shadowvertcode": "__default_skinned_shadow_instanced_vert",
+      "fragcode": {
+        "render": "__m3d_frag",
+        "shadow": "__shadowtrace_frag"
+      }
+    },
+    {
+      "name": "__surface_m3d_sprog",
+      "vertcode": "__default_instanced_vert",
+      "fragcode": {
+        "render": "__surface_frag_m3d",
+        "shadow": "__shadowtrace_frag"
+      }
+    },
+    {
+      "name": "__surface_m3d_skinned_sprog",
+      "vertcode": "__default_skinned_instanced_vert",
+      "shadowvertcode": "__default_skinned_shadow_instanced_vert",
+      "fragcode": {
+        "render": "__surface_frag_m3d",
+        "shadow": "__shadowtrace_frag"
+      }
+    }
+  ],
+  "shaders": [
+    {
+      "name": "__debug_shad",
+      "renderprog": "__debug_sprog"
+    },
+    {
+      "name": "__light_proj_shad",
+      "renderprog": "__light_proj_sprog"
+    },
+    {
+      "name": "__ui_shad",
+      "renderprog": "__ui_sprog"
+    },
+    {
+      "name": "__editor_buf_preview_shad",
+      "renderprog": "__editor_buf_preview_sprog"
+    },
+    {
+      "name": "__trail_shad",
+      "renderprog": "__trail_sprog"
+    },
+    {
+      "name": "__particle_emitter_shad",
+      "renderprog": "__particle_emitter_sprog"
+    },
+    {
+      "name": "__particle_advect_shad",
+      "renderprog": "__particle_advect_sprog"
+    },
+    {
+      "name": "__decal_shad",
+      "renderprog": "__decal_sprog"
+    },
+    {
+      "name": "__billboard_pool_shad",
+      "renderprog": "__billboard_pool_sprog"
+    },
+    {
+      "name": "__surface_generic_shad",
+      "renderprog": "__surface_generic_sprog",
+      "shadowprog": "__surface_generic_sprog",
+      "skinned_renderprog": "__surface_generic_skinned_sprog",
+      "skinned_shadowprog": "__surface_generic_skinned_sprog"
+    },
+    {
+      "name": "m3d",
+      "renderprog": "__m3d_sprog",
+      "shadowprog": "__m3d_sprog",
+      "skinned_renderprog": "__m3d_skinned_sprog",
+      "skinned_shadowprog": "__m3d_skinned_sprog"
+    },
+    {
+      "name": "__surface_m3d_shad",
+      "renderprog": "__surface_m3d_sprog",
+      "shadowprog": "__surface_m3d_sprog",
+      "skinned_renderprog": "__surface_m3d_skinned_sprog",
+      "skinned_shadowprog": "__surface_m3d_skinned_sprog"
+    }
+  ],
+  "textures": [
+    {
+      "name": "__debug_billboard_tex",
+      "file": "./textures/debug_icons.png"
+    },
+    {
+      "name": "__white_tex",
+      "file": "./textures/white.png"
+    }
+  ],
+  "materials": [
+    {
+      "name": "__debug_mat",
+      "textures": {},
+      "shader": "__debug_shad"
+    },
+    {
+      "name": "__light_proj_mat",
+      "shader": "__light_proj_shad"
+    },
+    {
+      "name": "__trail_mat",
+      "shader": "__trail_shad"
+    },
+    {
+      "name": "__particle_emitter_mat",
+      "shader": "__particle_emitter_shad"
+    },
+    {
+      "name": "__decal_mat",
+      "shader": "__decal_shad"
+    },
+    {
+      "name": "__billboard_pool_mat",
+      "shader": "__billboard_pool_shad"
+    },
+    {
+      "name": "__default_generic",
+      "shader": "__surface_generic_shad",
+      "textures": {
+        "texture0": "__white_tex"
+      },
+      "properties": {
+        "Kd": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "__default_m3d",
+      "shader": "__surface_m3d_shad",
+      "textures": {
+        "texture0": "__white_tex"
+      },
+      "properties": {
+        "offset0": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale0": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "Kd": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "ui_screens": [
+    {
+      "id": "main_menu",
+      "file": "./ui/test.json"
+    },
+    {
+      "id": "paused_menu",
+      "file": "./ui/test.json"
+    }
+  ]
+}
