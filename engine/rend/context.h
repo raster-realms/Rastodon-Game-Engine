@@ -62,6 +62,11 @@ public:
   virtual void set_depth_mask(bool enabled) = 0;
   virtual void set_blend(bool enabled) = 0;
   virtual void set_blend_func(blend_factor src, blend_factor dst) = 0;
+  // the colour and the alpha each with their own factors
+  virtual void set_blend_func_separate(blend_factor srcColor,
+                                       blend_factor dstColor,
+                                       blend_factor srcAlpha,
+                                       blend_factor dstAlpha) = 0;
   virtual void set_blend_color(float r, float g, float b, float a) = 0;
   virtual void set_cull_face(bool enabled) = 0;
   virtual void set_cull_mode(cull_mode mode) = 0;
@@ -87,10 +92,18 @@ public:
   // what is set now, for passes that put it back
   virtual bool depth_test_enabled() = 0;
   virtual bool blend_enabled() = 0;
+  virtual bool cull_face_enabled() = 0;
   virtual void active_texture(uint32 unit) = 0;
   virtual void bind_texture_2d(TextureHandle texture) = 0;
   virtual void set_line_width(float width) = 0;
   virtual void set_point_size(float size) = 0;
+  // what the window shows, width x height from its bottom left: 3 bytes a
+  // pixel (blue, green, red), the rows from the bottom up, each padded to a
+  // multiple of rowAlignment bytes. False where the backend can't yet.
+  virtual bool read_window_pixels(int32 width,
+                                  int32 height,
+                                  uint32 rowAlignment,
+                                  uint8* bgrOut) = 0;
 };
 
 }

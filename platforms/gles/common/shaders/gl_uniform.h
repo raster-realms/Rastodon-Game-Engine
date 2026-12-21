@@ -16,6 +16,8 @@ void uniform2i(GLint location, GLint x, GLint y);
 void uniform2f(GLint location, GLfloat x, GLfloat y);
 void uniform3f(GLint location, GLfloat x, GLfloat y, GLfloat z);
 void uniform4f(GLint location, GLfloat x, GLfloat y, GLfloat z, GLfloat w);
+// an array of count vec4s, from value
+void uniform4fv(GLint location, GLsizei count, const GLfloat* value);
 void uniform_matrix3fv(GLint location,
                          GLsizei count,
                          GLboolean transpose,

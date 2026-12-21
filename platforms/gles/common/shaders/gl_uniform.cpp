@@ -113,6 +113,19 @@ uniform4f(GLint location, GLfloat x, GLfloat y, GLfloat z, GLfloat w)
 }
 
 void
+uniform4fv(GLint location, GLsizei count, const GLfloat* value)
+{
+  if (location < 0 || count <= 0 || value == NULL) {
+    return;
+  }
+  if (use_program_uniform()) {
+    glProgramUniform4fv((GLint)s_active_program, location, count, value);
+    return;
+  }
+  glUniform4fv(location, count, value);
+}
+
+void
 uniform_matrix3fv(GLint location,
                   GLsizei count,
                   GLboolean transpose,

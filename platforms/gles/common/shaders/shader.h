@@ -86,6 +86,14 @@ public:
     VALIDAT_UNIF_INDEX(ind);
     uniform_path::uniform4f((GLint)ind, quat.x, quat.y, quat.z, quat.w);
   }
+  // an array of count vec4s, the uniform of its first
+  inline static void uniform4fxN(const _size ind,
+                                 const int count,
+                                 const float* values)
+  {
+    VALIDAT_UNIF_INDEX(ind);
+    uniform_path::uniform4fv((GLint)ind, (GLsizei)count, values);
+  }
   // float 9
   inline static void uniform9f(const _size ind,
                                const math::mat3& mat,

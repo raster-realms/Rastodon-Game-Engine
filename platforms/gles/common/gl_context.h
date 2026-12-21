@@ -60,6 +60,10 @@ public:
   void set_depth_mask(bool enabled) override;
   void set_blend(bool enabled) override;
   void set_blend_func(blend_factor src, blend_factor dst) override;
+  void set_blend_func_separate(blend_factor srcColor,
+                               blend_factor dstColor,
+                               blend_factor srcAlpha,
+                               blend_factor dstAlpha) override;
   void set_blend_color(float r, float g, float b, float a) override;
   void set_cull_face(bool enabled) override;
   void set_cull_mode(cull_mode mode) override;
@@ -84,6 +88,11 @@ public:
   void get_viewport(int viewport[4]) override;
   bool depth_test_enabled() override;
   bool blend_enabled() override;
+  bool cull_face_enabled() override;
+  bool read_window_pixels(int32 width,
+                          int32 height,
+                          uint32 rowAlignment,
+                          uint8* bgrOut) override;
   void active_texture(uint32 unit) override;
   void bind_texture_2d(TextureHandle texture) override;
   void set_line_width(float width) override;

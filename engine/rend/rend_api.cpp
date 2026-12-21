@@ -3,10 +3,6 @@
 #include <platforms/gles/common/gl_context.h>
 #include <platforms/gles/common/shaders/shadercode.h>
 
-#ifdef REND_HAS_DILIGENT
-#include <platforms/diligent/diligent_device.h>
-#endif
-
 namespace rend {
 
 static rend_backend_kind s_backend = REND_BACKEND_OPENGL;

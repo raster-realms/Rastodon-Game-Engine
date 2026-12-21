@@ -280,6 +280,18 @@ gl_context::set_blend_func(blend_factor src, blend_factor dst)
 }
 
 void
+gl_context::set_blend_func_separate(blend_factor srcColor,
+                                    blend_factor dstColor,
+                                    blend_factor srcAlpha,
+                                    blend_factor dstAlpha)
+{
+  glBlendFuncSeparate(to_gl_blend(srcColor),
+                      to_gl_blend(dstColor),
+                      to_gl_blend(srcAlpha),
+                      to_gl_blend(dstAlpha));
+}
+
+void
 gl_context::set_blend_color(float r, float g, float b, float a)
 {
   glBlendColor(r, g, b, a);
@@ -401,6 +413,28 @@ bool
 gl_context::blend_enabled()
 {
   return glIsEnabled(GL_BLEND) == GL_TRUE;
+}
+
+bool
+gl_context::cull_face_enabled()
+{
+  return glIsEnabled(GL_CULL_FACE) == GL_TRUE;
+}
+
+bool
+gl_context::read_window_pixels(int32 width,
+                               int32 height,
+                               uint32 rowAlignment,
+                               uint8* bgrOut)
+{
+  if (bgrOut == NULL || width <= 0 || height <= 0) {
+    return false;
+  }
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  glReadBuffer(GL_BACK);
+  glPixelStorei(GL_PACK_ALIGNMENT, (GLint)rowAlignment);
+  glReadPixels(0, 0, width, height, GL_BGR, GL_UNSIGNED_BYTE, bgrOut);
+  return true;
 }
 
 void
