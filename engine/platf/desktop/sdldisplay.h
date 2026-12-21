@@ -55,4 +55,14 @@ protected:
   SDL_Joystick* m_joysticks[input::joystick::PAD_MAX];
 };
 
+// Another kind of window, from outside the engine: make_sdl_display makes one
+// of those once a maker is set, else a plain sdl_display.
+typedef sdl_display* (*sdl_display_maker)(const int width,
+                                          const int height,
+                                          const structs::string& title);
+void
+set_sdl_display_maker(sdl_display_maker maker);
+sdl_display*
+make_sdl_display(const int width, const int height, const structs::string& title);
+
 #endif

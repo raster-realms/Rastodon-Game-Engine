@@ -5,57 +5,23 @@
 
 namespace rend {
 
-static rend_backend_kind s_backend = REND_BACKEND_OPENGL;
-
-rend_backend_kind
-backend_kind()
-{
-  return s_backend;
-}
+static backend_hooks s_hooks = { NULL, false };
 
 void
-set_backend(rend_backend_kind backend)
+set_backend_hooks(const backend_hooks& hooks)
 {
-  s_backend = backend;
+  s_hooks = hooks;
 }
 
-const char*
-rend_backend_kind_name(rend_backend_kind backend)
+const backend_hooks&
+get_backend_hooks()
 {
-  switch (backend) {
-    case REND_BACKEND_DILIGENT:
-      return "diligent";
-    case REND_BACKEND_OPENGL:
-    default:
-      return "opengl";
-  }
-}
-
-bool
-rend_backend_available(rend_backend_kind backend)
-{
-  switch (backend) {
-    case REND_BACKEND_DILIGENT:
-#ifdef REND_HAS_DILIGENT
-      return true;
-#else
-      return false;
-#endif
-    case REND_BACKEND_OPENGL:
-    default:
-      return true;
-  }
+  return s_hooks;
 }
 
 void
 init_backend()
 {
-  rend_backend_kind backend = backend_kind();
-  if (!rend_backend_available(backend)) {
-    backend = REND_BACKEND_OPENGL;
-    s_backend = backend;
-  }
-
   gl_backend::init_device();
 }
 

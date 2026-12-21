@@ -5,21 +5,21 @@
 
 namespace rend {
 
-enum rend_backend_kind : uint8
+// What a renderer from outside the engine asks of the passes. Set it before
+// init_backend; left alone, the passes draw with plain GL.
+struct backend_hooks
 {
-  REND_BACKEND_OPENGL = 0,
-  REND_BACKEND_DILIGENT = 1,
+  // binds the window's target before the last pass draws to it
+  void (*bind_window_target)();
+  // uniforms are set on the program they belong to, not the one in use
+  bool program_uniforms;
 };
 
-rend_backend_kind
-backend_kind();
 void
-set_backend(rend_backend_kind backend);
+set_backend_hooks(const backend_hooks& hooks);
+const backend_hooks&
+get_backend_hooks();
 
-const char*
-rend_backend_kind_name(rend_backend_kind backend);
-bool
-rend_backend_available(rend_backend_kind backend);
 void
 init_backend();
 

@@ -26,12 +26,7 @@ active_program()
 bool
 use_program_uniform()
 {
-#ifdef REND_HAS_DILIGENT
-  return rend::backend_kind() == rend::REND_BACKEND_DILIGENT &&
-         s_active_program != 0;
-#else
-  return false;
-#endif
+  return rend::get_backend_hooks().program_uniforms && s_active_program != 0;
 }
 
 void

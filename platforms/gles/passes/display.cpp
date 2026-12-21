@@ -4,10 +4,7 @@
 #include "engine/game/game.h"
 #include "./draw_state.h"
 #include "engine/game/passes/frame.h"
-
-#ifdef REND_HAS_DILIGENT
-#include <platforms/diligent/diligent_platform.h>
-#endif
+#include "engine/rend/rend_api.h"
 
 void
 deferred_render_ctx::pass_display(render_frame_state& frame)
@@ -17,11 +14,9 @@ deferred_render_ctx::pass_display(render_frame_state& frame)
   restore_default_draw_state(rend::context());
   fb_screen->unbind();
 
-#ifdef REND_HAS_DILIGENT
-  if (rend::backend_kind() == rend::REND_BACKEND_DILIGENT) {
-    rend::diligent_backend::platform_bind_backbuffer();
+  if (rend::get_backend_hooks().bind_window_target != NULL) {
+    rend::get_backend_hooks().bind_window_target();
   }
-#endif
 
   const bool skipDisplayBlit = !present_to_display;
   if (skipDisplayBlit) {
