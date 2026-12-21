@@ -1,4 +1,5 @@
 #include "./assets.h"
+#include <engine/rend/gl_constants.h>
 #include "./assets_reload_stale_impl.h"
 
 namespace data {
@@ -27,11 +28,11 @@ load_shadercodes(data::json::object& assetsObj, const asset_load_args& largs)
 
     // determine shader code type
     structs::string& codetype = scodeobj["type"].unwrap<structs::string>();
-    GLenum codeTyp = GL_NONE;
+    uint32 codeTyp = rend::consts::NONE;
     if (codetype == "frag") {
-      codeTyp = GL_FRAGMENT_SHADER;
+      codeTyp = rend::consts::FRAGMENT_SHADER;
     } else if (codetype == "vert") {
-      codeTyp = GL_VERTEX_SHADER;
+      codeTyp = rend::consts::VERTEX_SHADER;
     } else {
       ASSERT(false);
       return false;

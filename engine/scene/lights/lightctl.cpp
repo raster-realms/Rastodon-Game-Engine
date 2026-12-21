@@ -1,4 +1,5 @@
 #include "./lightctl.h"
+#include <engine/rend/gl_constants.h>
 
 #include "../../game/game.h"
 #include "../../geom/transform.h"
@@ -134,7 +135,7 @@ static gl::texture*
 create_light_shadowmap(const structs::string& name)
 {
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
-    GL_CLAMP_TO_BORDER, GL_CLAMP_TO_BORDER, GL_NEAREST, GL_NEAREST);
+    rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
 #if ENV_PLATF == cENV_WEB
   gl::texture* tex = new gl::texture(name.cstr(),
                                      1024,
@@ -147,9 +148,9 @@ create_light_shadowmap(const structs::string& name)
   gl::texture* tex = new gl::texture(name.cstr(),
                                      1024,
                                      1024,
-                                     GL_DEPTH_COMPONENT,
-                                     GL_DEPTH_COMPONENT32F,
-                                     GL_FLOAT,
+                                     rend::consts::DEPTH_COMPONENT,
+                                     rend::consts::DEPTH_COMPONENT32F,
+                                     rend::consts::FLOAT,
                                      textpar_);
 #endif
   tex->configure_shadow_depth_sampler();
@@ -162,7 +163,7 @@ create_omni_shadow_atlas(const structs::string& name)
   const int atlasW = ::scene::LIGHT_OMNI_FACE_SIZE * ::scene::LIGHT_OMNI_FACE_COUNT;
   const int atlasH = ::scene::LIGHT_OMNI_FACE_SIZE;
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
-    GL_CLAMP_TO_BORDER, GL_CLAMP_TO_BORDER, GL_NEAREST, GL_NEAREST);
+    rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
 #if ENV_PLATF == cENV_WEB
   gl::texture* tex = new gl::texture(name.cstr(),
                                      atlasW,
@@ -175,9 +176,9 @@ create_omni_shadow_atlas(const structs::string& name)
   gl::texture* tex = new gl::texture(name.cstr(),
                                      atlasW,
                                      atlasH,
-                                     GL_DEPTH_COMPONENT,
-                                     GL_DEPTH_COMPONENT32F,
-                                     GL_FLOAT,
+                                     rend::consts::DEPTH_COMPONENT,
+                                     rend::consts::DEPTH_COMPONENT32F,
+                                     rend::consts::FLOAT,
                                      textpar_);
 #endif
   tex->configure_shadow_depth_sampler();

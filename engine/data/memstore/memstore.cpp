@@ -1,4 +1,5 @@
 #include "../../ext.h"
+#include <engine/rend/gl_constants.h>
 #include "../../res.h"
 
 #include <string.h>
@@ -373,25 +374,25 @@ texture_from_m3d_pixels(const char* name,
     return NULL;
   }
 
-  GLint format = GL_RGBA;
-  GLint internalFormat = GL_RGBA8;
+  int32 format = rend::consts::RGBA;
+  int32 internalFormat = rend::consts::RGBA8;
   switch (desc.channels) {
     case 1:
-      format = GL_RED;
-      internalFormat = GL_R8;
+      format = rend::consts::RED;
+      internalFormat = rend::consts::R8;
       break;
     case 2:
-      format = GL_RG;
-      internalFormat = GL_RG8;
+      format = rend::consts::RG;
+      internalFormat = rend::consts::RG8;
       break;
     case 3:
-      format = GL_RGB;
-      internalFormat = GL_RGB8;
+      format = rend::consts::RGB;
+      internalFormat = rend::consts::RGB8;
       break;
     case 4:
     default:
-      format = GL_RGBA;
-      internalFormat = GL_RGBA8;
+      format = rend::consts::RGBA;
+      internalFormat = rend::consts::RGBA8;
       break;
   }
 
@@ -400,7 +401,7 @@ texture_from_m3d_pixels(const char* name,
                          (uint32)desc.height,
                          format,
                          internalFormat,
-                         GL_UNSIGNED_BYTE,
+                         rend::consts::UNSIGNED_BYTE,
                          tparams,
                          (uint8*)desc.pixels,
                          0);
@@ -584,7 +585,7 @@ memstore::load_texture(const structs::string& key,
 
   gl::texture* activeTex = resRef->get();
   if (activeTex != NULL && nframes < 2 &&
-      activeTex->texture_type() == GL_TEXTURE_2D) {
+      activeTex->texture_type() == rend::consts::TEXTURE_2D) {
     activeTex->apply_params(tparams);
     const bool reloaded = activeTex->reload_from_file(textureFile);
     discardFile(textureFile);
@@ -669,7 +670,7 @@ memstore::reload_texture(const structs::string& key)
 
   gl::texture* activeTex = resRef->get();
   if (activeTex != NULL && resRef->m_nframes < 2 &&
-      activeTex->texture_type() == GL_TEXTURE_2D) {
+      activeTex->texture_type() == rend::consts::TEXTURE_2D) {
     activeTex->apply_params(resRef->m_tex_params);
     const bool reloaded = activeTex->reload_from_file(textureFile);
     discardFile(textureFile);
@@ -927,7 +928,7 @@ bool
 memstore::load_shader_code(
   const structs::string& key,
   const structs::string& shadercodefname,
-  const GLenum codetype,
+  const uint32 codetype,
   bool isInstanced,
   const structs::hashmap<structs::string, structs::string>& compileDefinesMap)
 {

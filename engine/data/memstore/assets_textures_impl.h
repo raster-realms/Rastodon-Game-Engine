@@ -1,4 +1,5 @@
 #include "./assets.h"
+#include <engine/rend/gl_constants.h>
 #include "./assets_reload_stale_impl.h"
 
 #include <string.h>
@@ -15,38 +16,38 @@ tex_json_str(data::json::object& obj, const char* key)
   return obj[key].unwrap<structs::string>().cstr();
 }
 
-static GLint
-wrap_from_name(const char* name, GLint fallback)
+static int32
+wrap_from_name(const char* name, int32 fallback)
 {
   if (name == NULL || name[0] == '\0') {
     return fallback;
   }
   if (strcmp(name, "clamp") == 0 || strcmp(name, "clamp_to_edge") == 0) {
-    return GL_CLAMP_TO_EDGE;
+    return rend::consts::WRAP_CLAMP_TO_EDGE;
   }
   if (strcmp(name, "mirror") == 0 || strcmp(name, "mirrored_repeat") == 0) {
-    return GL_MIRRORED_REPEAT;
+    return rend::consts::WRAP_MIRRORED_REPEAT;
   }
   if (strcmp(name, "repeat") == 0) {
-    return GL_REPEAT;
+    return rend::consts::WRAP_REPEAT;
   }
   return fallback;
 }
 
-static GLfloat
-filter_from_name(const char* name, GLfloat fallback, bool minFilter)
+static float
+filter_from_name(const char* name, float fallback, bool minFilter)
 {
   if (name == NULL || name[0] == '\0') {
     return fallback;
   }
   if (strcmp(name, "nearest") == 0) {
-    return GL_NEAREST;
+    return rend::consts::FILTER_NEAREST;
   }
   if (strcmp(name, "linear") == 0) {
-    return GL_LINEAR;
+    return rend::consts::FILTER_LINEAR;
   }
   if (strcmp(name, "mipmap") == 0) {
-    return minFilter ? (GLfloat)GL_LINEAR_MIPMAP_LINEAR : (GLfloat)GL_LINEAR;
+    return minFilter ? (float)rend::consts::FILTER_LINEAR_MIPMAP_LINEAR : (float)rend::consts::FILTER_LINEAR;
   }
   return fallback;
 }
@@ -105,7 +106,7 @@ load_textures(data::json::object& assetsObj, const asset_load_args& largs)
     }
 
     gl::texture::tex_params texparams_ = gl::texture::tex_params();
-    texparams_.minfilter = GL_LINEAR_MIPMAP_LINEAR;
+    texparams_.minfilter = rend::consts::FILTER_LINEAR_MIPMAP_LINEAR;
     const char* wrapBoth = tex_json_str(texobj, "wrap");
     texparams_.wraps = wrap_from_name(wrapBoth, texparams_.wraps);
     texparams_.wrapt = wrap_from_name(wrapBoth, texparams_.wrapt);

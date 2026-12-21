@@ -1,4 +1,5 @@
 #include "./particle_pool.h"
+#include <engine/rend/gl_constants.h>
 
 #include "../../../gl.h"
 #include "../../../macros.h"
@@ -78,28 +79,28 @@ particle_pool::ensure_gpu()
   }
 
   gl::texture::tex_params nearest(
-    GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE, GL_NEAREST, GL_NEAREST);
+    rend::consts::WRAP_CLAMP_TO_EDGE, rend::consts::WRAP_CLAMP_TO_EDGE, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
 
   m_poslife = new gl::texture("__particle_poslife",
                               PARTICLE_TEX_W,
                               PARTICLE_TEX_H,
-                              GL_RGBA,
-                              GL_RGBA32F,
-                              GL_FLOAT,
+                              rend::consts::RGBA,
+                              rend::consts::RGBA32F,
+                              rend::consts::FLOAT,
                               nearest);
   m_velrot = new gl::texture("__particle_velrot",
                              PARTICLE_TEX_W,
                              PARTICLE_TEX_H,
-                             GL_RGBA,
-                             GL_RGBA32F,
-                             GL_FLOAT,
+                             rend::consts::RGBA,
+                             rend::consts::RGBA32F,
+                             rend::consts::FLOAT,
                              nearest);
   m_extra = new gl::texture("__particle_extra",
                             PARTICLE_TEX_W,
                             PARTICLE_TEX_H,
-                            GL_RGBA,
-                            GL_RGBA32F,
-                            GL_FLOAT,
+                            rend::consts::RGBA,
+                            rend::consts::RGBA32F,
+                            rend::consts::FLOAT,
                             nearest);
 }
 

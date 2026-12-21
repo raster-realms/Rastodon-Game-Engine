@@ -1,4 +1,5 @@
 #include "./meshinstance.h"
+#include <engine/rend/gl_constants.h>
 
 #include "../../../data/memstore/memstore.h"
 #include "../../../geom/transform.h"
@@ -140,8 +141,8 @@ mesh_instance::shader_supports_gpu_skin(gl::shader_program* prog) const
   if (prog == NULL) {
     return false;
   }
-  const GLuint texLoc = prog->get_uniform_locat("jointAnimTex");
-  return texLoc != GL_INVALID_INDEX && texLoc != (GLuint)cNPOS32;
+  const uint32 texLoc = prog->get_uniform_locat("jointAnimTex");
+  return texLoc != rend::consts::INVALID_INDEX && texLoc != (uint32)cNPOS32;
 }
 
 void
@@ -189,7 +190,7 @@ mesh_instance::upload_gpu_skin_uniforms(gl::shader_program* prog)
 
   const _size paramsLoc =
     prog->cached_uniform_loc(gl::UL_DRAW_PARAMS, "params");
-  if (paramsLoc != cNPOS && paramsLoc != (_size)GL_INVALID_INDEX) {
+  if (paramsLoc != cNPOS && paramsLoc != (_size)rend::consts::INVALID_INDEX) {
     gl::shader::uniform4f(paramsLoc,
                           math::vec4(frame0, blend, 0.0f, 0.0f));
   }
@@ -215,13 +216,13 @@ mesh_instance::upload_cpu_skin_uniforms(::scene::visual::material* mat,
     return;
   }
 
-  GLuint jntLoc = prog->cached_uniform_loc(
+  uint32 jntLoc = prog->cached_uniform_loc(
     gl::UL_JOINT_TRANSFORMS, "jointTransforms[0]");
-  if (jntLoc == GL_INVALID_INDEX || jntLoc == cNPOS32) {
+  if (jntLoc == rend::consts::INVALID_INDEX || jntLoc == cNPOS32) {
     jntLoc = prog->cached_uniform_loc(
       gl::UL_JOINT_TRANSFORMS_ALT, "jointTransforms");
   }
-  if (jntLoc == GL_INVALID_INDEX || jntLoc == cNPOS32) {
+  if (jntLoc == rend::consts::INVALID_INDEX || jntLoc == cNPOS32) {
     return;
   }
 

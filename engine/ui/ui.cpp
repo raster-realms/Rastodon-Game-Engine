@@ -496,11 +496,11 @@ ui::buildProtQuad()
   m_vertexArrayObject = ctx->create_vertex_layout();
   ctx->bind_vertex_layout(m_vertexArrayObject);
 
-  const GLuint PROT_POS_VB = m_shader->get_program_attr_index("pos");
+  const uint32 PROT_POS_VB = m_shader->get_program_attr_index("pos");
   // ASSERT(m_shader->attrs()["transform"] != NULL);
-  const GLuint TR_VB = m_shader->get_program_attr_index(
+  const uint32 TR_VB = m_shader->get_program_attr_index(
     "transform"); //*m_shader->attrs()["transform"];
-  const GLuint UVS_VB =
+  const uint32 UVS_VB =
     m_shader->get_program_attr_index("uvs"); //*m_shader->attrs()["uvs"];
   ASSERT(PROT_POS_VB != cNPOS32 && TR_VB != cNPOS32 && UVS_VB != cNPOS32)
 

@@ -1,4 +1,5 @@
 #include "./drawlist.h"
+#include <engine/rend/gl_constants.h>
 
 #include <engine/rend/rend.h>
 
@@ -23,7 +24,7 @@ static const unsigned int SKIN_PALETTE_TEXTURE_UNIT = 7;
 bool
 uniform_loc_valid(const _size loc)
 {
-  return loc != cNPOS && loc != (_size)GL_INVALID_INDEX;
+  return loc != cNPOS && loc != (_size)rend::consts::INVALID_INDEX;
 }
 
 bool
@@ -783,8 +784,8 @@ drawlist::shader_uses_skin_palette(gl::shader_program* prog) const
   if (prog == NULL) {
     return false;
   }
-  const GLuint loc = prog->get_uniform_locat("jointAnimTex");
-  return loc != GL_INVALID_INDEX && loc != (GLuint)cNPOS32;
+  const uint32 loc = prog->get_uniform_locat("jointAnimTex");
+  return loc != rend::consts::INVALID_INDEX && loc != (uint32)cNPOS32;
 }
 
 void

@@ -1,6 +1,11 @@
 // Makes the GLSL the GL backend reads from our Slang shaders:
 //
-//   shader_tool <slangc> <data folder> [<data folder> ...]
+//   shader_tool <slangc> <data folder> [<data folder> ...] [--hlsl <folder>]
+//
+// With --hlsl it also writes HLSL (shader model 5.0) for every one of them into
+// that folder, under the same relative paths: "x.frag.hlsl" and, from Slang's
+// reflection, "x.frag.json" with each uniform's name, offset and size in the
+// shader's constant buffer and each texture's slot.
 //
 // "x.frag.slang" (or .vert.slang) gives "x.frag" beside it. A shader with
 // compile defines says which sets of them it is used with, a line for each:
@@ -39,6 +44,7 @@ namespace fs = std::filesystem;
 
 struct job
 {
+  fs::path root; // the data folder it is in
   fs::path source;
   std::vector<std::string> defines;
   std::string known; // all that the shader has variants for
@@ -180,14 +186,26 @@ to_engine_glsl(const std::string& from, bool vertex, std::string& out, std::stri
   return true;
 }
 
+static std::string s_hlsl_folder; // where the HLSL goes, empty: none
+
 static bool
-compile(const std::string& slangc, const std::string& includes, const job& j, bool debug, std::string& glsl)
+compile(const std::string& slangc,
+        const std::string& includes,
+        const job& j,
+        bool debug,
+        std::string& glsl,
+        const fs::path* reflection = NULL) // given: HLSL, and its reflection there
 {
   const std::string name = j.source.stem().string(); // x.frag
   const bool vertex = fs::path(name).extension() == ".vert";
+  const bool hlsl = reflection != NULL;
   std::string command = "\"" + slangc + "\" \"" + j.source.string() + "\"" + includes +
                         " -entry main -stage " + (vertex ? "vertex" : "fragment") +
-                        " -target glsl -profile glsl_450 -no-mangle -line-directive-mode none";
+                        (hlsl ? " -target hlsl -profile sm_5_0" : " -target glsl -profile glsl_450") +
+                        " -no-mangle -line-directive-mode none";
+  if (hlsl) {
+    command += " -reflection-json \"" + reflection->string() + "\"";
+  }
   for (const std::string& define : j.defines) {
     command += " -D" + define + "=1";
   }
@@ -210,7 +228,7 @@ compile(const std::string& slangc, const std::string& includes, const job& j, bo
   }
   const int code = pclose(pipe);
   text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
-  const size_t head = text.find("#version");
+  const size_t head = text.find(hlsl ? "#pragma pack_matrix" : "#version");
   if (code != 0 || head == std::string::npos) {
     fail(j.source, "\n" + text);
     return false;
@@ -218,6 +236,10 @@ compile(const std::string& slangc, const std::string& includes, const job& j, bo
   if (text.substr(0, head).find("warning") != std::string::npos) {
     std::lock_guard<std::mutex> lock(s_log);
     std::cerr << j.source.generic_string() << ":\n" << text.substr(0, head) << "\n";
+  }
+  if (hlsl) {
+    glsl = "// made from " + j.source.filename().string() + " by shader_tool, change that one\n" + text.substr(head);
+    return true;
   }
   std::string error;
   if (!to_engine_glsl(text.substr(head), vertex, glsl, error)) {
@@ -257,13 +279,38 @@ make(const std::string& slangc, const std::string& includes, const job& j)
   } else {
     fs::remove(file + "+ENV_MODE_DEBUG");
   }
+
+  if (s_hlsl_folder.empty()) {
+    return;
+  }
+  // the same names under the HLSL folder: x.frag[+DEFINES][+ENV_MODE_DEBUG].hlsl
+  // and .json; a debug one only where it differs
+  const fs::path to = fs::path(s_hlsl_folder) / fs::relative(fs::path(file), j.root);
+  fs::create_directories(to.parent_path());
+  for (int d = 0; d < 2; ++d) {
+    const std::string base = to.string() + (d == 1 ? "+ENV_MODE_DEBUG" : "");
+    const fs::path tmp = base + ".json.tmp";
+    std::string hlsl;
+    if (!compile(slangc, includes, j, d == 1, hlsl, &tmp)) {
+      return;
+    }
+    const std::string reflection = read_file(tmp);
+    fs::remove(tmp);
+    if (d == 1 && fs::exists(to.string() + ".hlsl") && read_file(to.string() + ".hlsl") == hlsl) {
+      fs::remove(base + ".hlsl");
+      fs::remove(base + ".json");
+      continue;
+    }
+    write_if_new(base + ".hlsl", hlsl);
+    write_if_new(base + ".json", reflection);
+  }
 }
 
 int
 main(int argc, char** argv)
 {
   if (argc < 3) {
-    std::cerr << "shader_tool <slangc> <data folder> [<data folder> ...]\n";
+    std::cerr << "shader_tool <slangc> <data folder> [<data folder> ...] [--hlsl <folder>]\n";
     return 1;
   }
   const std::string slangc = fs::path(argv[1]).make_preferred().string();
@@ -272,6 +319,10 @@ main(int argc, char** argv)
   std::vector<fs::path> folders;
   std::string includes;
   for (int a = 2; a < argc; ++a) {
+    if (std::string(argv[a]) == "--hlsl" && a + 1 < argc) {
+      s_hlsl_folder = fs::path(argv[++a]).make_preferred().string();
+      continue;
+    }
     folders.push_back(fs::path(argv[a]).make_preferred());
     includes += " -I \"" + (folders.back() / "shaders").string() + "\"";
   }
@@ -284,12 +335,12 @@ main(int argc, char** argv)
     if (path.extension() != ".slang" || (stage != ".frag" && stage != ".vert")) {
       continue;
     }
-    std::vector<job> of_file(1, job{ path, {}, "" });
+    std::vector<job> of_file(1, job{ data, path, {}, "" });
     std::set<std::string> known;
     std::istringstream lines(read_file(path));
     for (std::string line; std::getline(lines, line);) {
       if (starts(line, "// variant:")) {
-        job j = { path, {}, "" };
+        job j = { data, path, {}, "" };
         std::istringstream words(line.substr(11));
         for (std::string word; words >> word;) {
           j.defines.push_back(word);

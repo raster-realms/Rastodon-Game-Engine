@@ -1,4 +1,5 @@
 #include "../../physics/clock.h"
+#include <engine/rend/gl_constants.h>
 #include "../data/memstore/memstore.h"
 #include "../scene/lights/light.h"
 #include "../scene/lights/light_culling.h"
@@ -28,7 +29,7 @@ create_depthmap(const structs::string& name,
                 const uint32 theight)
 {
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
-    GL_CLAMP_TO_BORDER, GL_CLAMP_TO_BORDER, GL_NEAREST, GL_NEAREST);
+    rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
 
 #if ENV_PLATF == cENV_WEB
   gl::texture* tex = new gl::texture(name.cstr(),
@@ -43,8 +44,8 @@ create_depthmap(const structs::string& name,
                                      twidth,
                                      theight,
                                      rend::consts::DEPTH_COMPONENT,
-                                     GL_DEPTH_COMPONENT32F,
-                                     GL_FLOAT,
+                                     rend::consts::DEPTH_COMPONENT32F,
+                                     rend::consts::FLOAT,
                                      textpar_);
 #endif
   tex->configure_shadow_depth_sampler();
@@ -416,7 +417,7 @@ deferred_render_ctx::load_pass_shader(const structs::string& file)
   if (assets->shaders[file] == NULL) { // (a file is stored by its path)
     assets->load_shader_code(file,
                              shader_file_path(file),
-                             GL_FRAGMENT_SHADER,
+                             rend::consts::FRAGMENT_SHADER,
                              false,
                              structs::hashmap<structs::string, structs::string>());
     assets->load_shader_program(

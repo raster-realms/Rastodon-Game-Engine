@@ -1,4 +1,5 @@
 #include "./sun_light.h"
+#include <engine/rend/gl_constants.h>
 
 #include <cmath>
 #include <cfloat>
@@ -36,7 +37,7 @@ create_sun_cascade_atlas(const structs::string& name)
   const int atlasW = sun_cascade_atlas_width();
   const int atlasH = sun_cascade_atlas_height();
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
-    GL_CLAMP_TO_BORDER, GL_CLAMP_TO_BORDER, GL_NEAREST, GL_NEAREST);
+    rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
 #if ENV_PLATF == cENV_WEB
   gl::texture* tex = new gl::texture(name.cstr(),
                                      atlasW,
@@ -49,9 +50,9 @@ create_sun_cascade_atlas(const structs::string& name)
   gl::texture* tex = new gl::texture(name.cstr(),
                                      atlasW,
                                      atlasH,
-                                     GL_DEPTH_COMPONENT,
-                                     GL_DEPTH_COMPONENT32F,
-                                     GL_FLOAT,
+                                     rend::consts::DEPTH_COMPONENT,
+                                     rend::consts::DEPTH_COMPONENT32F,
+                                     rend::consts::FLOAT,
                                      textpar_);
 #endif
   tex->configure_shadow_depth_sampler();
@@ -62,7 +63,7 @@ gl::texture*
 create_sun_probe_shadow_tex(const structs::string& name)
 {
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
-    GL_CLAMP_TO_BORDER, GL_CLAMP_TO_BORDER, GL_NEAREST, GL_NEAREST);
+    rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
 #if ENV_PLATF == cENV_WEB
   gl::texture* tex = new gl::texture(name.cstr(),
                                      SUN_CASCADE_TILE_SIZE,
@@ -75,9 +76,9 @@ create_sun_probe_shadow_tex(const structs::string& name)
   gl::texture* tex = new gl::texture(name.cstr(),
                                      SUN_CASCADE_TILE_SIZE,
                                      SUN_CASCADE_TILE_SIZE,
-                                     GL_DEPTH_COMPONENT,
-                                     GL_DEPTH_COMPONENT32F,
-                                     GL_FLOAT,
+                                     rend::consts::DEPTH_COMPONENT,
+                                     rend::consts::DEPTH_COMPONENT32F,
+                                     rend::consts::FLOAT,
                                      textpar_);
 #endif
   tex->configure_shadow_depth_sampler();
@@ -592,7 +593,7 @@ static gl::texture*
 create_sun_world_map(const structs::string& name, int size)
 {
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
-    GL_CLAMP_TO_BORDER, GL_CLAMP_TO_BORDER, GL_NEAREST, GL_NEAREST);
+    rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
 #if ENV_PLATF == cENV_WEB
   gl::texture* tex = new gl::texture(name.cstr(),
                                      size,
@@ -605,9 +606,9 @@ create_sun_world_map(const structs::string& name, int size)
   gl::texture* tex = new gl::texture(name.cstr(),
                                      size,
                                      size,
-                                     GL_DEPTH_COMPONENT,
-                                     GL_DEPTH_COMPONENT32F,
-                                     GL_FLOAT,
+                                     rend::consts::DEPTH_COMPONENT,
+                                     rend::consts::DEPTH_COMPONENT32F,
+                                     rend::consts::FLOAT,
                                      textpar_);
 #endif
   tex->configure_shadow_depth_sampler();

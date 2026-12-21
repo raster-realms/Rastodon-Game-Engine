@@ -1,4 +1,5 @@
 #include "./armature_skin_texture.h"
+#include <engine/rend/gl_constants.h>
 
 #include "./armature_ctl_instance.h"
 #include "./armature_skin_palette.h"
@@ -249,13 +250,13 @@ bake_armature_skin_texture(armature_ctl_instance& inst,
   out_texture = new gl::texture(tex_name.cstr(),
                                 (uint32)tex_width,
                                 (uint32)tex_height,
-                                GL_RGBA,
-                                GL_RGBA32F,
-                                GL_FLOAT,
-                                gl::texture::tex_params(GL_CLAMP_TO_EDGE,
-                                                       GL_CLAMP_TO_EDGE,
-                                                       GL_NEAREST,
-                                                       GL_NEAREST));
+                                rend::consts::RGBA,
+                                rend::consts::RGBA32F,
+                                rend::consts::FLOAT,
+                                gl::texture::tex_params(rend::consts::WRAP_CLAMP_TO_EDGE,
+                                                       rend::consts::WRAP_CLAMP_TO_EDGE,
+                                                       rend::consts::FILTER_NEAREST,
+                                                       rend::consts::FILTER_NEAREST));
   if (out_texture != NULL) {
     out_texture->upload_sub_image(0,
                                   0,
@@ -295,15 +296,15 @@ ensure_skin_palette_texture(gl::texture*& out_texture,
 {
   const int slot_capacity = math::fmax(1, requested_slots);
   const int tex_width = SKIN_PALETTE_TEX_WIDTH;
-  GLint iformat = 0;
-  GLenum typ = 0;
+  int32 iformat = 0;
+  uint32 typ = 0;
   if (out_texture != NULL) {
     out_texture->getFormatInfo(iformat, typ);
   }
   if (out_texture != NULL && out_slot_capacity >= slot_capacity &&
       out_layout_version == SKIN_PALETTE_LAYOUT_VERSION &&
-      out_texture->getWidth() == tex_width && iformat == GL_RGBA32F &&
-      typ == GL_FLOAT) {
+      out_texture->getWidth() == tex_width && iformat == rend::consts::RGBA32F &&
+      typ == rend::consts::FLOAT) {
     return true;
   }
 
@@ -313,13 +314,13 @@ ensure_skin_palette_texture(gl::texture*& out_texture,
   out_texture = new gl::texture("skin_palette",
                                 (uint32)tex_width,
                                 (uint32)tex_height,
-                                GL_RGBA,
-                                GL_RGBA32F,
-                                GL_FLOAT,
-                                gl::texture::tex_params(GL_CLAMP_TO_EDGE,
-                                                       GL_CLAMP_TO_EDGE,
-                                                       GL_NEAREST,
-                                                       GL_NEAREST));
+                                rend::consts::RGBA,
+                                rend::consts::RGBA32F,
+                                rend::consts::FLOAT,
+                                gl::texture::tex_params(rend::consts::WRAP_CLAMP_TO_EDGE,
+                                                       rend::consts::WRAP_CLAMP_TO_EDGE,
+                                                       rend::consts::FILTER_NEAREST,
+                                                       rend::consts::FILTER_NEAREST));
   if (out_texture == NULL) {
     out_slot_capacity = 0;
     out_layout_version = 0;
@@ -378,12 +379,12 @@ upload_joint_transform_uniforms(gl::shader_program* prog,
     return false;
   }
 
-  GLuint jntLoc = prog->cached_uniform_loc(
+  uint32 jntLoc = prog->cached_uniform_loc(
     gl::UL_JOINT_TRANSFORMS, "jointTransforms[0]");
-  if (jntLoc == GL_INVALID_INDEX || jntLoc == (GLuint)cNPOS32) {
+  if (jntLoc == rend::consts::INVALID_INDEX || jntLoc == (uint32)cNPOS32) {
     jntLoc = prog->cached_uniform_loc(gl::UL_JOINT_TRANSFORMS_ALT, "jointTransforms");
   }
-  if (jntLoc == GL_INVALID_INDEX || jntLoc == (GLuint)cNPOS32) {
+  if (jntLoc == rend::consts::INVALID_INDEX || jntLoc == (uint32)cNPOS32) {
     return false;
   }
 

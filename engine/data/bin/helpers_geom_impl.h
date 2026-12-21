@@ -1,4 +1,5 @@
 #include <GL/glew.h>
+#include <engine/rend/gl_constants.h>
 
 #include "../memstore/memstore_resource.h"
 #include "./helpers.h"
@@ -55,8 +56,8 @@ bin_read_mesh_geom(
   meshes.set(meshName, meshInst);
 
   // read primitive type
-  GLenum primNum = -1;
-  bin_read_number<GLenum>(binstream, &primNum, 1);
+  uint32 primNum = -1;
+  bin_read_number<uint32>(binstream, &primNum, 1);
 
   // We don't like them nontriangular meshes here!
   if ((uint32)primNum !=
@@ -154,9 +155,9 @@ bin_read_meshdata_source(res::stream* binstream,
                           ::scene::visual::mesh_data& meshdata)
 {
   uint32 semanticNum = -1, numEl = 0, stride = 1;
-  GLenum glType = GL_FLOAT;
+  uint32 glType = rend::consts::FLOAT;
   bin_read_number<uint32>(binstream, &semanticNum, 1);
-  bin_read_number<GLenum>(binstream, &glType, 1);
+  bin_read_number<uint32>(binstream, &glType, 1);
   bin_read_number<uint32>(binstream, &numEl, 1);
   bin_read_number<uint32>(binstream, &stride, 1);
 
@@ -167,8 +168,8 @@ bin_read_meshdata_source(res::stream* binstream,
   ::scene::visual::semantic_type semantic =
     ::scene::visual::semantic_type(semanticNum);
 
-  uint32 unitSize = (glType == GL_FLOAT) ? sizeof(float)
-                    : (glType == GL_INT) ? sizeof(int)
+  uint32 unitSize = (glType == rend::consts::FLOAT) ? sizeof(float)
+                    : (glType == rend::consts::INT) ? sizeof(int)
                                          : 1;
   uint32 unitCount = numEl / stride;
 

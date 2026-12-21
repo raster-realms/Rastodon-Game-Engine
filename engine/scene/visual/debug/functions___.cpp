@@ -625,7 +625,7 @@ debug_draw()
   settings->global_memstore.materials_map["__debugMaterial"];
   ASSERT(debugMaterial_ != NULL);
   (*debugMaterial_)->get_shader()->set_active_program(gl::shader_program::PROGRAM_RENDERPASS);
-  static GLuint debug_num_trans_locat=
+  static uint32 debug_num_trans_locat=
   (*debugMaterial_)->get_shader()->active_program()->get_uniform_locat("debug_numtrans");
   */
 

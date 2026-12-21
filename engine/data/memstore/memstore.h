@@ -2,6 +2,7 @@
 #define ENGINE_DATA_MEMSTORE_H_
 
 #include "../../dll.h"
+#include <engine/rend/gl_constants.h>
 #include "../../gl.h"
 #include "../../platf.h"
 #include "../../scene.h"
@@ -115,7 +116,7 @@ public:
   bool load_shader_code(
     const structs::string& key,
     const structs::string& shadercodefname,
-    const GLenum codetype,
+    const uint32 codetype,
     bool forInstancedRendering,
     const structs::hashmap<structs::string, structs::string>&
       compileDefinesMap);

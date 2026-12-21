@@ -1,4 +1,5 @@
 #include "./gi_probe_grid.h"
+#include <engine/rend/gl_constants.h>
 
 #include "../../../data/objects/object.h"
 #include "../../../data/memstore/assets.h"
@@ -2050,7 +2051,7 @@ get_sh_bake_program()
       "./shaders/pipelines/deferred/screenspace/gi_probe_bake.frag");
     structs::hashmap<structs::string, structs::string> defines;
     s_shBakeFrag = new gl::shader_code(
-      "__gi_probe_sh_bake_frag", fragPath, GL_FRAGMENT_SHADER, defines);
+      "__gi_probe_sh_bake_frag", fragPath, rend::consts::FRAGMENT_SHADER, defines);
   }
   s_shBakeProg =
     new gl::shader_program("__gi_probe_sh_bake_prog", vert, s_shBakeFrag);

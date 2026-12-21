@@ -1,4 +1,5 @@
 #include "./billboard_pool.h"
+#include <engine/rend/gl_constants.h>
 
 #include "../../../gl.h"
 #include "../../../macros.h"
@@ -84,49 +85,49 @@ billboard_pool::ensure_gpu()
   }
 
   gl::texture::tex_params nearest(
-    GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE, GL_NEAREST, GL_NEAREST);
+    rend::consts::WRAP_CLAMP_TO_EDGE, rend::consts::WRAP_CLAMP_TO_EDGE, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
 
   m_state = new gl::texture("__billboard_pool_state",
                             BILLBOARD_TEX_W,
                             BILLBOARD_TEX_H,
-                            GL_RGBA,
-                            GL_RGBA32F,
-                            GL_FLOAT,
+                            rend::consts::RGBA,
+                            rend::consts::RGBA32F,
+                            rend::consts::FLOAT,
                             nearest);
   m_extra = new gl::texture("__billboard_pool_extra",
                             BILLBOARD_TEX_W,
                             BILLBOARD_TEX_H,
-                            GL_RGBA,
-                            GL_RGBA32F,
-                            GL_FLOAT,
+                            rend::consts::RGBA,
+                            rend::consts::RGBA32F,
+                            rend::consts::FLOAT,
                             nearest);
   m_glyph = new gl::texture("__billboard_pool_glyph",
                             BILLBOARD_TEX_W,
                             BILLBOARD_TEX_H,
-                            GL_RGBA,
-                            GL_RGBA32F,
-                            GL_FLOAT,
+                            rend::consts::RGBA,
+                            rend::consts::RGBA32F,
+                            rend::consts::FLOAT,
                             nearest);
   m_color = new gl::texture("__billboard_pool_color",
                             BILLBOARD_TEX_W,
                             BILLBOARD_TEX_H,
-                            GL_RGBA,
-                            GL_RGBA32F,
-                            GL_FLOAT,
+                            rend::consts::RGBA,
+                            rend::consts::RGBA32F,
+                            rend::consts::FLOAT,
                             nearest);
   m_local = new gl::texture("__billboard_pool_local",
                             BILLBOARD_TEX_W,
                             BILLBOARD_TEX_H,
-                            GL_RGBA,
-                            GL_RGBA32F,
-                            GL_FLOAT,
+                            rend::consts::RGBA,
+                            rend::consts::RGBA32F,
+                            rend::consts::FLOAT,
                             nearest);
   m_index = new gl::texture("__billboard_pool_index",
                             BILLBOARD_TEX_W,
                             BILLBOARD_TEX_H,
-                            GL_RGBA,
-                            GL_RGBA32F,
-                            GL_FLOAT,
+                            rend::consts::RGBA,
+                            rend::consts::RGBA32F,
+                            rend::consts::FLOAT,
                             nearest);
 }
 
