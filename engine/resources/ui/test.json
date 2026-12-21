@@ -1,0 +1,69 @@
+{
+  "name": "test_menu",
+  "controls": 
+  [
+    {
+      "name": "root",
+      "*": {
+        "type": "CONTROL",
+        "args": [
+          { "*": { "type": "POS", "args": [ [50, "%"], [50, "%"], ["center", "middle"] ] } },
+          { "*": { "type": "SIZE", "args": [ [300, "px"], [400, "px"] ] } }
+        ]
+      },
+
+      "children": [
+        {
+          "name": "11",
+          "*": {
+            "type": "CONTROL"
+            , "args": [
+              { "*": { "type": "POS", "args": [ [0, "px"], ["after"], ["top", "left"] ] } },
+              { "*": { "type": "SIZE", "args": [ [100, "%"], [70, "px"] ] } }
+            ]
+          }
+        },
+        {
+          "name": "12",
+          "*": {
+            "type": "CONTROL"
+            , "args": [
+              { "*": { "type": "POS", "args": [ [0, "px"], ["after"], ["top", "left"] ] } },
+              { "*": { "type": "SIZE", "args": [ [100, "%"], [120, "px"] ] } }
+            ]
+          }
+        },
+        {
+          "name": "13",
+          "*": {
+            "type": "CONTROL"
+            , "args": [
+              { "*": { "type": "POS", "args": [ [0, "px"], ["after"], ["top", "left"] ] } },
+              { "*": { "type": "SIZE", "args": [ [100, "%"], [110, "px"] ] } }
+            ]
+          }
+        },
+        {
+          "name": "14",
+          "*": {
+            "type": "CONTROL"
+            , "args": [
+              { "*": { "type": "POS", "args": [ [0, "px"], ["after"], ["top", "left"] ] } },
+              { "*": { "type": "SIZE", "args": [ [100, "%"], [110, "px"] ] } }
+            ]
+          }
+        },
+        {
+          "name": "15",
+          "*": {
+            "type": "CONTROL"
+            , "args": [
+              { "*": { "type": "POS", "args": [ [0, "px"], ["after"], ["top", "left"] ] } },
+              { "*": { "type": "SIZE", "args": [ [100, "%"], [110, "px"] ] } }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+default_font.ttf is ProggyClean.ttf
+Copyright (c) 2004, 2005 Tristan Grimmer
+MIT license, http://www.upperbounds.net/

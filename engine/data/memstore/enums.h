@@ -1,0 +1,36 @@
+#ifndef ENGINE_DATA_MEMSTORE_ENUMS_H_
+#define ENGINE_DATA_MEMSTORE_ENUMS_H_
+
+#include "../../ext.h"
+
+namespace data {
+
+enum class asset_file_type : uint32
+{
+  ASSETFILE_ASSETPACK = 0,
+  ASSETFILE_ASSETS = 1,
+  ASSETFILE_BIN = 2,
+  ASSETFILE_UNKNOWN = 3
+};
+
+
+enum class res_type : uint32
+{
+  // RESTYPE_BIN,
+  RESTYPE_MESHES = 0,
+  RESTYPE_MATERIAL = 1,
+  RESTYPE_TEXTURE = 2,
+  RESTYPE_SHADER = 3,
+  RESTYPE_ANIMATIONS = 4,
+  // 5 was the prefabs
+  RESTYPE_CONTROLLERS = 6,
+  RESTYPE_TEXTURE_FONT = 7,
+  RESTYPE_SHADER_CODE = 8,
+  RESTYPE_SHADER_PROGRAM = 9,
+  RESTYPE_UI_SCREEN = 10,
+  RESTYPE_UNKNOWN = 11,
+  RESTYPE_COUNT = 12
+};
+
+}
+#endif
