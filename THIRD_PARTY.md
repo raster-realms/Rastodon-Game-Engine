@@ -28,14 +28,6 @@ Code that started from another project and was changed for the engine. Each such
 | [cannon.js](https://github.com/schteppe/cannon.js) | `engine/physics` (`LICENSE.txt`) | MIT |
 | [ReactPhysics3D](https://www.reactphysics3d.com/) memory allocators | `engine/memory` (`LICENSE.txt`) | zlib |
 
-## Fetched when building
-
-Not in this repository: CMake downloads it the first time its part is built.
-
-| What | Used by | Licence |
-|---|---|---|
-| [DiligentCore](https://github.com/DiligentGraphics/DiligentCore) v2.5.6 | `platforms/diligent` (not finished) | Apache 2.0 |
-
 ## Used, not included
 
 | What | Used by | Licence |
