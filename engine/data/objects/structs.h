@@ -3,6 +3,7 @@
 
 #include "../../dll.h"
 #include "../../structs.h"
+#include "../json/helpers.h"
 #include "../json/jsmnpp.h"
 #include "./enums.h"
 
@@ -12,18 +13,6 @@ namespace scene{
 }
 
 namespace data {
-
-// While it is on, objects and links are put together without reacting yet: an
-// object added to a graph is not updated at once, and set_alive does not tell
-// the og or the graph.
-extern ENGINE_DATA bool objects_silent_mode_enabled;
-
-#define OBJECTS_DO_SILENT(code)                                                \
-  {                                                                            \
-    const bool old_objects_silent_state = data::objects_silent_mode_enabled;   \
-    data::objects_silent_mode_enabled = true;                                  \
-    { code } data::objects_silent_mode_enabled = old_objects_silent_state;     \
-  }
 
 class game_object;
 // class game_object_set;
@@ -119,10 +108,13 @@ public:
   virtual void to_json(data::json::object* changes_obj);
   virtual void from_json(data::json::object* changes_obj);
 
-  virtual void soft_delete();
+  // silent: as for set_alive
+  void soft_delete(bool silent = false);
 
   inline bool is_alive() const { return m_life_state.is_alive; }
-  void set_alive(bool state);
+  // silent: the og instance and the graph are not told (while objects are put
+  // together, before they are whole)
+  void set_alive(bool state, bool silent = false);
 
   inline const life_state& lifestate() const { return m_life_state; }
   void set_lifestate(const life_state& state, bool silent);
@@ -130,7 +122,8 @@ public:
   g_type gtype;
   g_id id;
 
-  virtual void on_post_elem_added() = 0;
+  // update: an object is updated at once
+  virtual void on_post_elem_added(bool update = true) = 0;
   virtual void on_post_elem_changed() = 0;
   virtual void on_pre_elem_removed() = 0;
 

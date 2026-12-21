@@ -218,7 +218,7 @@ public:
           return true;
         }
       }
-      OBJECTS_DO_SILENT({ m_def->add_object_from_json(objectJson); });
+      m_def->add_object_from_json(objectJson);
       m_object++;
       m_nested_ready = false;
       return true;
@@ -230,10 +230,8 @@ public:
       while (m_link < (int)linksArr.size()) {
         data::json::value& link = linksArr[m_link++];
         if (link.type() == data::json::value::TYPE_OBJECT) {
-          OBJECTS_DO_SILENT({
-            m_def->add_link_from_json(link.unwrap<data::json::object>(),
-                                      m_link - 1);
-          });
+          m_def->add_link_from_json(link.unwrap<data::json::object>(),
+                                    m_link - 1);
           return true;
         }
       }
@@ -405,7 +403,7 @@ og_definition::add_object_from_json(data::json::object& objectJson)
   m_object_disabled.push_back(disabled);
 
   data::game_object* newObj = new data::game_object(data::NULL_GOID, objType);
-  add_game_object(newObj);
+  add_game_object(newObj, true);
   newObj->from_json(&objectJson);
 
   if (objectJson["life_state"].type() == data::json::value::TYPE_NIL) {

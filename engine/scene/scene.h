@@ -204,7 +204,8 @@ public:
     ::scene::visual::effects::gi_probe_grid_ctl* grid);
   ::scene::visual::effects::gi_probe_grid_ctl* find_active_probe_grid() const;
 
-  virtual void on_post_object_added(data::game_object* obj);
+  virtual void on_post_object_added(data::game_object* obj,
+                                    bool update = true);
   virtual void on_post_object_changed(data::game_object* obj);
   virtual void on_pre_object_removed(data::game_object* obj);
 

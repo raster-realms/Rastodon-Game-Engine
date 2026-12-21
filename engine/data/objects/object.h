@@ -255,7 +255,7 @@ example, the object has changed frames, and then is updated. */
 
   // nodes hierarchy
 
-  void on_post_elem_added() override;
+  void on_post_elem_added(bool update = true) override;
   void on_post_elem_changed() override;
   void on_pre_elem_removed() override;
 
@@ -301,16 +301,23 @@ public:
     return m_child_objects_map.keys();
   }
 
-  inline void add_child_node(game_object* nod) { nod->change_parent(this); }
-  void change_parent(game_object* newparnt);
-  void change_parent(const g_object_id& newparnt);
+  // update: the object is updated at once (false while objects are put
+  // together, before they are whole)
+  inline void add_child_node(game_object* nod, bool update = true)
+  {
+    nod->change_parent(this, update);
+  }
+  void change_parent(game_object* newparnt, bool update = true);
+  void change_parent(const g_object_id& newparnt, bool update = true);
   inline void remove_child_node(game_object* node,
                                 game_object* surrogate = NULL)
   {
     remove_child_node(node->name(), surrogate);
   }
 
-  void soft_delete_object(bool recurse = false, game_object* surrogate = NULL);
+  void soft_delete_object(bool recurse = false,
+                          game_object* surrogate = NULL,
+                          bool silent = false);
 
   void remove_child_node(const structs::string& key,
                          game_object* surrogate = NULL);

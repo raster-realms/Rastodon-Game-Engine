@@ -50,7 +50,7 @@ public:
   data::game_object* m_obj_A;
   data::game_object* m_obj_B;
 
-  void on_post_elem_added() override;
+  void on_post_elem_added(bool update = true) override;
   void on_post_elem_changed() override;
   void on_pre_elem_removed() override;
 

@@ -256,67 +256,65 @@ resolve_instance_parents(data::og_instance* inst,
     return;
   }
 
-  OBJECTS_DO_SILENT({
-    if (haveHostPose && host->transform().ref() != NULL) {
-      host->transform()->pos.set(savedPos);
-      host->transform()->rot.set(savedRot);
-      host->transform()->scale.set(savedScale);
+  if (haveHostPose && host->transform().ref() != NULL) {
+    host->transform()->pos.set(savedPos);
+    host->transform()->rot.set(savedRot);
+    host->transform()->scale.set(savedScale);
+  }
+
+  for (int defi = 0; defi < defCount; ++defi) {
+    const int instChi = defi + 1;
+    data::game_object* newObj = instObjs[instChi];
+    data::game_object* sourceObj = source->objects()[defi];
+    if (newObj == NULL || sourceObj == NULL) {
+      continue;
     }
 
-    for (int defi = 0; defi < defCount; ++defi) {
-      const int instChi = defi + 1;
-      data::game_object* newObj = instObjs[instChi];
-      data::game_object* sourceObj = source->objects()[defi];
-      if (newObj == NULL || sourceObj == NULL) {
-        continue;
-      }
-
-      data::g_object_id parentId = sourceObj->parent_id();
-      int defParentIndex = -1;
-      if (parentId.i != cNPOS && parentId.i < (_size)source->objects().size() &&
-          (int)parentId.i != defi) {
-        defParentIndex = (int)parentId.i;
-      }
-
-      data::game_object* parentObj = NULL;
-      int instParentIndex = 0;
-      if (defParentIndex >= 0) {
-        instParentIndex = defParentIndex + 1;
-        if (instParentIndex >= 0 && instParentIndex < instObjs.size()) {
-          parentObj = instObjs[instParentIndex];
-        }
-      }
-      const bool parentIsHost = (parentObj == NULL);
-      if (parentIsHost) {
-        parentObj = host;
-        instParentIndex = 0;
-      }
-      if (parentObj == NULL) {
-        continue;
-      }
-
-      data::g_object_id parId;
-      parId.i = (_size)instParentIndex;
-      parId.graph = (data::objects_graph*)inst;
-      parId.gtype = data::g_type::GTYPE_OBJECT;
-      newObj->change_parent(parId);
-      geom::transform* newTr = newObj->transform().ref();
-      if (newTr == NULL) {
-        continue;
-      }
-
-      newTr->m_use_parent_rot = true;
-      newTr->m_use_parent_scale = true;
-      newTr->set_local(instance_local_from_definition(
-        source, defi, defParentIndex, parentIsHost));
-      newTr->m_is_updated = true;
+    data::g_object_id parentId = sourceObj->parent_id();
+    int defParentIndex = -1;
+    if (parentId.i != cNPOS && parentId.i < (_size)source->objects().size() &&
+        (int)parentId.i != defi) {
+      defParentIndex = (int)parentId.i;
     }
 
-    if (host->transform().ref() != NULL) {
-      host->transform()->m_is_updated = true;
-      host->transform()->recompute_transform(true);
+    data::game_object* parentObj = NULL;
+    int instParentIndex = 0;
+    if (defParentIndex >= 0) {
+      instParentIndex = defParentIndex + 1;
+      if (instParentIndex >= 0 && instParentIndex < instObjs.size()) {
+        parentObj = instObjs[instParentIndex];
+      }
     }
-  });
+    const bool parentIsHost = (parentObj == NULL);
+    if (parentIsHost) {
+      parentObj = host;
+      instParentIndex = 0;
+    }
+    if (parentObj == NULL) {
+      continue;
+    }
+
+    data::g_object_id parId;
+    parId.i = (_size)instParentIndex;
+    parId.graph = (data::objects_graph*)inst;
+    parId.gtype = data::g_type::GTYPE_OBJECT;
+    newObj->change_parent(parId, false);
+    geom::transform* newTr = newObj->transform().ref();
+    if (newTr == NULL) {
+      continue;
+    }
+
+    newTr->m_use_parent_rot = true;
+    newTr->m_use_parent_scale = true;
+    newTr->set_local(instance_local_from_definition(
+      source, defi, defParentIndex, parentIsHost));
+    newTr->m_is_updated = true;
+  }
+
+  if (host->transform().ref() != NULL) {
+    host->transform()->m_is_updated = true;
+    host->transform()->recompute_transform(true);
+  }
 }
 
 } // namespace
@@ -509,40 +507,38 @@ og_instance::duplicate_from(const og_instance& source)
   og_path = source.og_path;
   version = source.version;
 
-  OBJECTS_DO_SILENT({
-    for (int chi = 0; chi < source.m_objects.size(); ++chi) {
-      if (chi == 0) {
-        m_root_object = ctx;
-        m_objects.push_back(m_root_object);
-      } else {
-        data::game_object* srcObj = source.m_objects[chi];
-        data::game_object* clonedObj = srcObj->clone();
-        clonedObj->id = srcObj->id;
-        clonedObj->id.graph = (data::objects_graph*)this;
-        m_objects.push_back(clonedObj);
-        clonedObj->set_alive(srcObj->is_alive());
-        on_post_object_added(clonedObj);
-      }
+  for (int chi = 0; chi < source.m_objects.size(); ++chi) {
+    if (chi == 0) {
+      m_root_object = ctx;
+      m_objects.push_back(m_root_object);
+    } else {
+      data::game_object* srcObj = source.m_objects[chi];
+      data::game_object* clonedObj = srcObj->clone();
+      clonedObj->id = srcObj->id;
+      clonedObj->id.graph = (data::objects_graph*)this;
+      m_objects.push_back(clonedObj);
+      clonedObj->set_alive(srcObj->is_alive(), true);
+      on_post_object_added(clonedObj, false);
     }
+  }
 
-    for (int chi = 1; chi < m_objects.size(); ++chi) {
-      data::game_object* newObj = m_objects[chi];
-      data::g_object_id parentId = source.m_objects[chi]->parent_id();
-      int parentIndex = 0;
-      if (parentId.i != cNPOS && parentId.i < (_size)m_objects.size()) {
-        parentIndex = (int)parentId.i;
-      }
-      data::game_object* parentObj = m_objects[parentIndex];
-      if (parentObj == NULL) {
-        continue;
-      }
-      data::g_object_id parId;
-      parId.i = (_size)parentIndex;
-      parId.graph = (data::objects_graph*)this;
-      parId.gtype = data::g_type::GTYPE_OBJECT;
-      newObj->change_parent(parId);
+  for (int chi = 1; chi < m_objects.size(); ++chi) {
+    data::game_object* newObj = m_objects[chi];
+    data::g_object_id parentId = source.m_objects[chi]->parent_id();
+    int parentIndex = 0;
+    if (parentId.i != cNPOS && parentId.i < (_size)m_objects.size()) {
+      parentIndex = (int)parentId.i;
     }
-  });
+    data::game_object* parentObj = m_objects[parentIndex];
+    if (parentObj == NULL) {
+      continue;
+    }
+    data::g_object_id parId;
+    parId.i = (_size)parentIndex;
+    parId.graph = (data::objects_graph*)this;
+    parId.gtype = data::g_type::GTYPE_OBJECT;
+    newObj->change_parent(parId, false);
+  }
 
   copy_instance_links_from(&source);
   take_follower_paths(0);
@@ -563,18 +559,16 @@ data::game_object*
 og_instance::new_object_from(const og_definition* def, int index)
 {
   data::game_object* obj = NULL;
-  OBJECTS_DO_SILENT({
-    obj = def->objects()[index]->clone();
-    // the copy names the definition as its graph
-    obj->id = NULL_GOID;
-    apply_definition_drawinst(obj, def->drawinst_for(index));
-    // (an og it nests is switched off when it is there, see
-    // finish_nested_instances)
-    if (def->component_disabled(index, "drawable") &&
-        obj->drawable_inst().ref() != NULL) {
-      obj->drawable_inst()->set_hidden(true);
-    }
-  });
+  obj = def->objects()[index]->clone();
+  // the copy names the definition as its graph
+  obj->id = NULL_GOID;
+  apply_definition_drawinst(obj, def->drawinst_for(index));
+  // (an og it nests is switched off when it is there, see
+  // finish_nested_instances)
+  if (def->component_disabled(index, "drawable") &&
+      obj->drawable_inst().ref() != NULL) {
+    obj->drawable_inst()->set_hidden(true);
+  }
   return obj;
 }
 
@@ -624,22 +618,20 @@ og_instance::copy_definition_data()
     haveHostPose = true;
   }
 
-  OBJECTS_DO_SILENT({
-    m_root_object = ctx;
-    m_objects.push_back(m_root_object);
+  m_root_object = ctx;
+  m_objects.push_back(m_root_object);
 
-    for (int defi = 0; defi < definition->objects().size(); ++defi) {
-      data::game_object* clonedObj = m_prepared_objects.size() > 0
-                                       ? m_prepared_objects[defi]
-                                       : new_object_from(definition, defi);
-      // the host is object 0 here, so the ids are not those of the definition
-      clonedObj->id =
-        data::g_object_id(m_objects.size(), (data::objects_graph*)this);
-      m_objects.push_back(clonedObj);
-      clonedObj->set_alive(true);
-      on_post_object_added(clonedObj);
-    }
-  });
+  for (int defi = 0; defi < definition->objects().size(); ++defi) {
+    data::game_object* clonedObj = m_prepared_objects.size() > 0
+                                     ? m_prepared_objects[defi]
+                                     : new_object_from(definition, defi);
+    // the host is object 0 here, so the ids are not those of the definition
+    clonedObj->id =
+      data::g_object_id(m_objects.size(), (data::objects_graph*)this);
+    m_objects.push_back(clonedObj);
+    clonedObj->set_alive(true, true);
+    on_post_object_added(clonedObj, false);
+  }
   m_prepared_objects.clear();
 
   resolve_instance_parents(
@@ -715,7 +707,7 @@ og_instance::switch_off_disabled()
     }
     if (obj->og_instance().ref() != NULL &&
         definition->component_disabled(i - 1, "og_instance")) {
-      obj->og_instance()->on_ctx_live_state_switch(false);
+      obj->og_instance()->on_ctx_live_state_switch(false, true);
     }
     if (obj->collider().ref() != NULL &&
         definition->component_disabled(i - 1, "collider")) {
@@ -803,7 +795,7 @@ og_instance::connect_collider(geom::collider* coll)
 }
 
 void
-og_instance::on_post_object_added(game_object* obj)
+og_instance::on_post_object_added(game_object* obj, bool update)
 {
   ASSERT(obj != NULL && ctx != NULL);
 
@@ -826,7 +818,7 @@ og_instance::on_post_object_added(game_object* obj)
   if (obj->object_type != game_object::OBJTYPE_ANIM_MOVING) {
     obj->set_is_updated(false, false);
   }
-  data::objects_graph::on_post_object_added(obj);
+  data::objects_graph::on_post_object_added(obj, update);
 }
 
 void
@@ -915,7 +907,7 @@ og_instance::try_finish_load()
 }
 
 void
-og_instance::on_ctx_live_state_switch(bool livestat)
+og_instance::on_ctx_live_state_switch(bool livestat, bool silent)
 {
   geom::collider* ogCollider = collider();
   if (ogCollider != NULL) {
@@ -927,7 +919,7 @@ og_instance::on_ctx_live_state_switch(bool livestat)
   }
 
   for (int i = 1; i < m_objects.size(); ++i) {
-    m_objects[i]->set_alive(livestat);
+    m_objects[i]->set_alive(livestat, silent);
     if (livestat) {
       show_instance_drawable(m_objects[i]);
     }

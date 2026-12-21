@@ -6,8 +6,6 @@
 
 namespace data {
 
-bool objects_silent_mode_enabled = false;
-
 // ids
 g_id NULL_G_ID = g_id(cNPOS, data::g_type::GTYPE_COUNT, NULL);
 g_object_id NULL_GOID = g_object_id(cNPOS, NULL);
@@ -30,11 +28,11 @@ objects_graph_element::objects_graph_element(const objects_graph_element& oth)
 objects_graph_element::~objects_graph_element() {}
 
 void
-objects_graph_element::set_alive(bool state)
+objects_graph_element::set_alive(bool state, bool silent)
 {
   life_state changed = m_life_state;
   changed.is_alive = state;
-  set_lifestate(changed, data::objects_silent_mode_enabled);
+  set_lifestate(changed, silent);
 }
 
 void
@@ -63,9 +61,9 @@ objects_graph_element::from_json(data::json::object* changes_obj)
 }
 
 void
-objects_graph_element::soft_delete()
+objects_graph_element::soft_delete(bool silent)
 {
-  set_alive(false);
+  set_alive(false, silent);
 }
 
 object_query_result NULL_OBJQUERY= object_query_result();

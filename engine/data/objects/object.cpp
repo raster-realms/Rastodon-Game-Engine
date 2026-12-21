@@ -157,7 +157,7 @@ game_object::~game_object()
 void
 game_object::assign_from(const game_object& oth)
 {
-  OBJECTS_DO_SILENT({ set_alive(false); });
+  set_alive(false, true);
 
   const bool skipOnNodeChanged =
     true; // Skip calling on_node_changed, until the last set.
@@ -214,9 +214,7 @@ game_object::assign_from(const game_object& oth)
   if (id.graph != NULL) {
     id.graph->on_post_object_changed(this);
   }
-  OBJECTS_DO_SILENT({
-    set_alive(true);
-  }); // rebive the patient, after this complicated operation.
+  set_alive(true, true); // rebive the patient, after this complicated operation.
 
   transform()->recompute_transform(false);
 }
@@ -640,7 +638,7 @@ game_object::on_collision(const geom::collision_result& collres)
 
 // tree node virtual methods override
 void
-game_object::on_post_elem_added()
+game_object::on_post_elem_added(bool update)
 {
 
   // Send messages to objects near obj in the hierarchy, that the obj is changed
@@ -648,7 +646,7 @@ game_object::on_post_elem_added()
     set_is_updated(true, true);
   }
   if (id.graph != NULL) {
-    id.graph->on_post_object_added(this);
+    id.graph->on_post_object_added(this, update);
   }
 }
 void
@@ -804,11 +802,13 @@ game_object::unmap_child(game_object* child)
 }
 
 void
-game_object::soft_delete_object(bool recurse, game_object* surrogate)
+game_object::soft_delete_object(bool recurse,
+                                game_object* surrogate,
+                                bool silent)
 {
   skip_update_call = false;
-  soft_delete(); // The crash is related to object links.
-  change_parent(surrogate);
+  soft_delete(silent); // The crash is related to object links.
+  change_parent(surrogate, !silent);
   if (!recurse) {
     return;
   }
@@ -819,7 +819,7 @@ game_object::soft_delete_object(bool recurse, game_object* surrogate)
     if (!is_true_child_obj(chi)) {
       continue;
     }
-    gobj_->soft_delete_object(recurse, surrogate);
+    gobj_->soft_delete_object(recurse, surrogate, silent);
   }
 }
 
@@ -854,13 +854,13 @@ game_object::is_dead_on_frame_end()
 }
 
 void
-game_object::change_parent(game_object* newparnt)
+game_object::change_parent(game_object* newparnt, bool update)
 {
-  change_parent(newparnt != NULL ? newparnt->id : NULL_GOID);
+  change_parent(newparnt != NULL ? newparnt->id : NULL_GOID, update);
 }
 
 void
-game_object::change_parent(const g_object_id& newparnt)
+game_object::change_parent(const g_object_id& newparnt, bool update)
 {
   if (newparnt == m_parent_id) {
     return;
@@ -878,7 +878,7 @@ game_object::change_parent(const g_object_id& newparnt)
     if (m_name.getLength() > 0) {
       now->m_child_objects_map.set(m_name, this);
     }
-    on_post_elem_added();
+    on_post_elem_added(update);
   }
 }
 
@@ -925,7 +925,7 @@ game_object::on_lifestate_set(bool silent)
   set_object_body_active(this, alive);
 
   for (int i = 0; i < m_links.size(); ++i) {
-    m_links[i]->set_alive(alive);
+    m_links[i]->set_alive(alive, silent);
   }
 
   if (!silent) {

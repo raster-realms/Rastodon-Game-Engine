@@ -123,15 +123,16 @@ bool bin_read_scene_node(res::stream* binstream, data::bin* binobj,
       scene, binobj, nodeParams.nodeType, nodeParams.nodeName,
       nodeParams.nodeId, nodeParams.instanceType, nodeParams.instanceId);
   if (gameObj != NULL) {
-    scene->add_game_object(gameObj);
+    // (the objects are updated when the scene is read)
+    scene->add_game_object(gameObj, true);
 
     if (parentObj != NULL) {
-      parentObj->add_child_node(gameObj);
+      parentObj->add_child_node(gameObj, false);
     } else {
-      scene->root_object()->add_child_node(gameObj);
+      scene->root_object()->add_child_node(gameObj, false);
     }
 
-    gameObj->set_alive(true);
+    gameObj->set_alive(true, true);
 
     // set transform
     gameObj->set(new geom::transform(math::basis(nodeParams.transf)), true,

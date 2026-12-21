@@ -953,14 +953,12 @@ scene::spawn_og(const structs::string& ogPath)
 
   data::game_object* host = new data::game_object(
     data::NULL_GOID, data::game_object::OBJTYPE_STATIC, ogPath);
-  OBJECTS_DO_SILENT({
-    host->set(new geom::transform(), true, true);
-    host->set_alive(true);
-    add_game_object(host);
-    root_object()->add_child_node(host);
-    connect_object_to_scene(host);
-    definition->create_instance(host);
-  });
+  host->set(new geom::transform(), true, true);
+  host->set_alive(true, true);
+  add_game_object(host, true);
+  root_object()->add_child_node(host, false);
+  connect_object_to_scene(host);
+  definition->create_instance(host);
   host->og_instance()->sync_instance_visuals(true);
   host->update(0.0f, true);
   return host;
@@ -1009,7 +1007,7 @@ scene::connect_object_to_scene(data::game_object* obj)
 }
 
 void
-scene::on_post_object_added(data::game_object* obj)
+scene::on_post_object_added(data::game_object* obj, bool update)
 {
   if (!scene_owns_object(this, obj)) {
     return;
@@ -1019,7 +1017,7 @@ scene::on_post_object_added(data::game_object* obj)
 
   connect_object_to_scene(obj);
 
-  data::named_objects_graph::on_post_object_added(obj);
+  data::named_objects_graph::on_post_object_added(obj, update);
 
   // trigger added event
   trigger_event(::scene::SCENE_NODE_ADDED_EVENT, obj);

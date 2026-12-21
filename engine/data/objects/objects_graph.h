@@ -55,7 +55,8 @@ public:
 
   // game objects
 
-  inline void add_game_object(game_object* obj)
+  // silent: as for set_alive
+  inline void add_game_object(game_object* obj, bool silent = false)
   {
     ASSERT(obj != NULL);
     if (obj == NULL) {
@@ -66,7 +67,7 @@ public:
       obj->id = next_g_object_id();
     }
     m_objects.push_back(obj);
-    obj->set_alive(true);
+    obj->set_alive(true, silent);
   }
   inline void remove_game_object(game_object* obj, bool softDelete = true)
   {
@@ -88,23 +89,21 @@ public:
   inline void clear_game_objects()
   {
     // soft delete
-    OBJECTS_DO_SILENT({
-      for (int di = 0; di < m_objects.size(); di++) {
-        data::game_object* hh_ = m_objects[di];
-        if (hh_ == NULL) {
-          continue;
-        }
-        if (hh_->id.graph != this) {
-          // the host of an og instance: its children still have to find it, to
-          // leave its list
-          continue;
-        }
-        hh_->change_parent((data::game_object*)NULL);
-        if (hh_->is_alive()) {
-          hh_->soft_delete_object();
-        }
+    for (int di = 0; di < m_objects.size(); di++) {
+      data::game_object* hh_ = m_objects[di];
+      if (hh_ == NULL) {
+        continue;
       }
-    });
+      if (hh_->id.graph != this) {
+        // the host of an og instance: its children still have to find it, to
+        // leave its list
+        continue;
+      }
+      hh_->change_parent((data::game_object*)NULL, false);
+      if (hh_->is_alive()) {
+        hh_->soft_delete_object(false, NULL, true);
+      }
+    }
     // hard delete for real
     for (int di = 0; di < m_objects.size(); di++) {
       data::game_object* hh_ = m_objects[di];
@@ -123,7 +122,8 @@ public:
   // Moves the path followers, also those inside of og instances.
   void move_followers(float dt);
 
-  virtual void on_post_object_added(game_object* obj);
+  // update: the object is updated at once
+  virtual void on_post_object_added(game_object* obj, bool update = true);
   virtual void on_post_object_changed(game_object* obj);
   virtual void on_pre_object_removed(game_object* obj);
 
@@ -208,7 +208,8 @@ public:
     link->id = next_gid(data::g_type::GTYPE_OBJECT_LINK);
     m_links.push_back(link);
   }
-  inline void remove_object_link(data::object_link* link)
+  // silent: as for set_alive
+  inline void remove_object_link(data::object_link* link, bool silent = false)
   {
     ASSERT(link != NULL);
     if (link == NULL) {
@@ -218,7 +219,7 @@ public:
     if (link->id.graph != this) {
       return;
     }
-    link->soft_delete();
+    link->soft_delete(silent);
     structs::list<data::object_link*>::itt linkItt = m_links.find(link);
     if (linkItt != m_links.end()) {
       m_links.remove(linkItt);
@@ -234,7 +235,7 @@ public:
         continue;
       }
       if (link->is_alive()) {
-        link->soft_delete();
+        link->soft_delete(true); // (deleted right after)
       }
       if (link->id.graph == this) {
         mSAFE_DELETE(link); // hard delete on clear

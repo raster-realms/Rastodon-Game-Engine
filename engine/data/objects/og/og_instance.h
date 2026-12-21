@@ -26,7 +26,7 @@ public:
 
   void connect_collider(geom::collider* coll);
 
-  void on_post_object_added(game_object* obj) override;
+  void on_post_object_added(game_object* obj, bool update = true) override;
   void on_post_object_changed(game_object* obj) override;
 
   virtual void update(const float dt);
@@ -56,7 +56,8 @@ public:
   // pointers to them (the gdk its ids).
   static ENGINE_DATA void (*before_objects_deleted)(og_instance* inst);
 
-  void on_ctx_live_state_switch(bool livestat);
+  // silent: as for set_alive
+  void on_ctx_live_state_switch(bool livestat, bool silent = false);
 
   mCLONEABLE(data::og_instance);
 

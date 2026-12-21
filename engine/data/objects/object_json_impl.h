@@ -739,7 +739,8 @@ game_object::from_json(data::json::object* changes_obj)
   }
   g_object_id parentId;
   if (data::json::parse(&(*changes_obj)["parent_obj"], &parentId)) {
-    change_parent(parentId);
+    // (read while the objects are put together: updated when they are whole)
+    change_parent(parentId, false);
   }
   // objects of a graph file are only a template: what they nest is built in
   // every instance of it (og_instance::finish_nested_instances)

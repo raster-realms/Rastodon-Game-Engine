@@ -43,7 +43,7 @@ objects_graph::objects_graph(game_object* rootgameobj)
   , m_root_object(rootgameobj)
 {
   if (m_root_object != NULL) {
-    OBJECTS_DO_SILENT({ add_game_object(m_root_object); })
+    add_game_object(m_root_object, true);
   }
 }
 
@@ -117,7 +117,7 @@ objects_graph::move_followers(float dt)
 }
 
 void
-objects_graph::on_post_object_added(game_object* obj)
+objects_graph::on_post_object_added(game_object* obj, bool update)
 {
   if (obj->id.graph != this) {
     return;
@@ -125,7 +125,7 @@ objects_graph::on_post_object_added(game_object* obj)
   obj->transform()->m_is_updated = true;
   obj->init(true);
 
-  if (!objects_silent_mode_enabled) {
+  if (update) {
     obj->update(0.0, true);
   }
 }

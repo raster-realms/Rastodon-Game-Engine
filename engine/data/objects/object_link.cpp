@@ -169,7 +169,7 @@ object_link::soft_delete_link()
 
 // tree node virtual methods override
 void
-object_link::on_post_elem_added()
+object_link::on_post_elem_added(bool update)
 {
   if (id.graph != NULL) {
     id.graph->on_post_link_added(this);
