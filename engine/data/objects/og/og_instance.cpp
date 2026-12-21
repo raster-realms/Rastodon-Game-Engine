@@ -5,7 +5,6 @@
 #include "../../../geom/transform.h"
 #include "../../../macros.h"
 #include "../../../settings.h"
-#include "../../property.h"
 #include "../object_physics.h"
 
 #include "../../../scene/scene.h"
@@ -257,11 +256,11 @@ resolve_instance_parents(data::og_instance* inst,
     return;
   }
 
-  PROPERTIES_DO_SILENT({
+  OBJECTS_DO_SILENT({
     if (haveHostPose && host->transform().ref() != NULL) {
-      host->transform()->pos.set(savedPos, true);
-      host->transform()->rot.set(savedRot, true);
-      host->transform()->scale.set(savedScale, true);
+      host->transform()->pos.set(savedPos);
+      host->transform()->rot.set(savedRot);
+      host->transform()->scale.set(savedScale);
     }
 
     for (int defi = 0; defi < defCount; ++defi) {
@@ -327,7 +326,7 @@ namespace data {
 og_instance::og_instance(og_definition* def, data::game_object* rootObj)
   : data::objects_graph(rootObj)
   , data::component((uint32)data::component_type::COMP_OG_INST)
-  , version("version", 0, this)
+  , version(0)
   , definition(def)
   , m_instance_collider(NULL)
   , m_instance_container_tree(NULL)
@@ -342,7 +341,7 @@ og_instance::og_instance(og_definition* def, data::game_object* rootObj)
 og_instance::og_instance(const og_instance& oth)
   : data::objects_graph(NULL)
   , data::component((uint32)data::component_type::COMP_OG_INST)
-  , version("version", 0, this)
+  , version(0)
   , definition(oth.definition)
   , og_path(oth.og_path)
   , m_instance_collider(NULL)
@@ -481,13 +480,13 @@ og_instance::regenerate()
   }
   if (m_objects.size() > 0 && m_root_object != NULL &&
       m_definition_mtime == definition->file_mtime &&
-      *version >= definition->version &&
+      version >= definition->version &&
       m_objects.size() == definition->objects().size() + 1) {
     return false;
   }
 
   copy_definition_data();
-  version.set(definition->version, true);
+  version = definition->version;
   m_definition_mtime = definition->file_mtime;
   ctx->on_post_elem_changed();
   return true;
@@ -508,9 +507,9 @@ og_instance::duplicate_from(const og_instance& source)
 
   definition = source.definition;
   og_path = source.og_path;
-  version.set(*source.version, true);
+  version = source.version;
 
-  PROPERTIES_DO_SILENT({
+  OBJECTS_DO_SILENT({
     for (int chi = 0; chi < source.m_objects.size(); ++chi) {
       if (chi == 0) {
         m_root_object = ctx;
@@ -564,7 +563,7 @@ data::game_object*
 og_instance::new_object_from(const og_definition* def, int index)
 {
   data::game_object* obj = NULL;
-  PROPERTIES_DO_SILENT({
+  OBJECTS_DO_SILENT({
     obj = def->objects()[index]->clone();
     // the copy names the definition as its graph
     obj->id = NULL_GOID;
@@ -625,7 +624,7 @@ og_instance::copy_definition_data()
     haveHostPose = true;
   }
 
-  PROPERTIES_DO_SILENT({
+  OBJECTS_DO_SILENT({
     m_root_object = ctx;
     m_objects.push_back(m_root_object);
 
@@ -874,7 +873,7 @@ og_instance::to_json(data::json::object* changes_obj)
     }
   }
   (*changes_obj)["og"] = relPath;
-  component::to_json(changes_obj);
+  data::json::to_json(version, &(*changes_obj)["version"]);
 }
 
 void
@@ -885,7 +884,12 @@ og_instance::from_json(data::json::object* changes_obj)
   ASSERT(ogVal.type() == data::json::value::TYPE_STRING);
   og_path = ogVal.unwrap<structs::string>();
   definition = og_definition::get_or_load(og_path);
-  component::from_json(changes_obj);
+  data::json::value* versionVal = &(*changes_obj)["version"];
+  if (versionVal->type() != data::json::value::TYPE_NIL) {
+    const bool parsed = data::json::parse(versionVal, &version);
+    ASSERT(parsed);
+    (void)parsed;
+  }
 }
 
 void
@@ -901,7 +905,7 @@ og_instance::try_finish_load()
     return;
   }
   copy_definition_data();
-  version.set(definition->version, true);
+  version = definition->version;
   if (definition != NULL) {
     m_definition_mtime = definition->file_mtime;
   }

@@ -6,6 +6,8 @@
 
 namespace data {
 
+bool objects_silent_mode_enabled = false;
+
 // ids
 g_id NULL_G_ID = g_id(cNPOS, data::g_type::GTYPE_COUNT, NULL);
 g_object_id NULL_GOID = g_object_id(cNPOS, NULL);
@@ -32,7 +34,7 @@ objects_graph_element::set_alive(bool state)
 {
   life_state changed = m_life_state;
   changed.is_alive = state;
-  set_lifestate(changed, data::properties_silent_mode_enabled);
+  set_lifestate(changed, data::objects_silent_mode_enabled);
 }
 
 void

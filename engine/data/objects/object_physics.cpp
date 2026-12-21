@@ -3,7 +3,6 @@
 #include "./object.h"
 #include "./structs.h"
 
-#include "../property.h"
 #include "../../geom/boxes/obb.h"
 #include "../../geom/cylinder.h"
 #include "../../geom/sphere.h"
@@ -138,7 +137,7 @@ create_object_body(game_object* obj, const json::object& settings)
   body->follows_object = true;
   body->object_position = pose.pos();
   body->object_rotation = pose.rot();
-  PROPERTIES_DO_SILENT({ obj->set(body, true, true); });
+  OBJECTS_DO_SILENT({ obj->set(body, true, true); });
   body->ctx = obj;
   obj->collider()->set_physEnt(body);
   if (obj->is_alive()) {
@@ -221,7 +220,7 @@ objects_from_bodies(physics::world& world)
     }
     game_object* obj = body->ctx;
     geom::transform* tr = obj->transform().ref();
-    PROPERTIES_DO_SILENT(
+    OBJECTS_DO_SILENT(
       { tr->set_world_pose(body->position, body->quaternion); });
     const math::basis& pose = tr->refresh_world();
     body->object_position = pose.pos();

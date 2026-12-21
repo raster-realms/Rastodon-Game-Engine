@@ -88,7 +88,7 @@ public:
   inline void clear_game_objects()
   {
     // soft delete
-    PROPERTIES_DO_SILENT({
+    OBJECTS_DO_SILENT({
       for (int di = 0; di < m_objects.size(); di++) {
         data::game_object* hh_ = m_objects[di];
         if (hh_ == NULL) {

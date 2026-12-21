@@ -3,8 +3,8 @@
 namespace data {
 
 component::component(uint32 atype, game_object* cmpctx)
-  : property_dictionary()
-  , ctx(NULL)
+  : ctx(NULL)
+  , skip_to_json(false)
   , type(atype)
 {
   set_ctx(cmpctx);

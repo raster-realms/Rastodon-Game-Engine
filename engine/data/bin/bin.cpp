@@ -267,7 +267,7 @@ bin::load(res::stream* binDoc, data::bin* bin)
   // Whilst reading the scene, nothing should be writtent to mutrab log. The
   // property log should be enabled, when the gameplay starts, in order for the
   // scene schanges to be recorded.
-  PROPERTIES_DO_SILENT(
+  OBJECTS_DO_SILENT(
     { readSceneRes = bin_read_scene(binDoc, bin, bin->scene); });
   if (!readSceneRes) {
     return false;

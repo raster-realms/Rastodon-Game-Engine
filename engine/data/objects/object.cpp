@@ -157,7 +157,7 @@ game_object::~game_object()
 void
 game_object::assign_from(const game_object& oth)
 {
-  PROPERTIES_DO_SILENT({ set_alive(false); });
+  OBJECTS_DO_SILENT({ set_alive(false); });
 
   const bool skipOnNodeChanged =
     true; // Skip calling on_node_changed, until the last set.
@@ -214,7 +214,7 @@ game_object::assign_from(const game_object& oth)
   if (id.graph != NULL) {
     id.graph->on_post_object_changed(this);
   }
-  PROPERTIES_DO_SILENT({
+  OBJECTS_DO_SILENT({
     set_alive(true);
   }); // rebive the patient, after this complicated operation.
 

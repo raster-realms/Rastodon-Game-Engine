@@ -43,7 +43,7 @@ objects_graph::objects_graph(game_object* rootgameobj)
   , m_root_object(rootgameobj)
 {
   if (m_root_object != NULL) {
-    PROPERTIES_DO_SILENT({ add_game_object(m_root_object); })
+    OBJECTS_DO_SILENT({ add_game_object(m_root_object); })
   }
 }
 
@@ -125,7 +125,7 @@ objects_graph::on_post_object_added(game_object* obj)
   obj->transform()->m_is_updated = true;
   obj->init(true);
 
-  if (!properties_silent_mode_enabled) {
+  if (!objects_silent_mode_enabled) {
     obj->update(0.0, true);
   }
 }

@@ -446,7 +446,7 @@ game_object::apply_drawinst_json(data::json::object* drawJson)
           if (args_.size() > 3 && args_[3].type() == data::json::value::TYPE_ARRAY) {
             ::scene::visual::drawlist_ref ref = ::scene::visual::drawlist_ref(NULL, NULL);
 
-            meshInst->drawlist.set(ref, true /*silent*/);
+            meshInst->drawlist.set(ref);
             meshInst->drawlist()->drawlist_requirements =
               new ::scene::visual::drawlist_ref::requirements(mesh_);
 

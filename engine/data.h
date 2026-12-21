@@ -1,8 +1,8 @@
 #ifndef ENGINE_DATA_H_
 #define ENGINE_DATA_H_
 
-// mutables
-#include "./data/property.h"
+// values their owner watches
+#include "./data/watched.h"
 // json
 #include "./data/json/helpers.h"
 #include "./data/json/jsmnpp.h"

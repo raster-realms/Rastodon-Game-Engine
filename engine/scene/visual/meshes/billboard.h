@@ -33,7 +33,6 @@ public:
   virtual void update(const float dt);
   virtual void paused_update();
   virtual void update_basis();
-  void on_property_changed(bool silent) override;
 
   bool enabled;
   bool use_texture_aspect;

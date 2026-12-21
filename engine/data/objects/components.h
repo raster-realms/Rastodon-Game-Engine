@@ -6,7 +6,7 @@
 
 namespace data {
 
-class component : public property_dictionary
+class component
 {
 public:
   friend class game_object;
@@ -22,6 +22,11 @@ public:
 
   virtual void update(const float dt);
   virtual void paused_update();
+
+  virtual void to_json(data::json::object* changes_obj) {}
+  virtual void from_json(data::json::object* changes_obj) {}
+  // left out of the object's json
+  bool skip_to_json;
 
 protected:
   uint32 type;

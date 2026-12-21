@@ -1,7 +1,7 @@
 #ifndef ENGINE_SCENE_SCENENODE_H_
 #define ENGINE_SCENE_SCENENODE_H_
 
-#include "../data/property.h"
+#include "../data/watched.h"
 #include "../data/objects.h"
 #include "./animations/animation.h"
 

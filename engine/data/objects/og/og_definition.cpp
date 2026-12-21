@@ -218,7 +218,7 @@ public:
           return true;
         }
       }
-      PROPERTIES_DO_SILENT({ m_def->add_object_from_json(objectJson); });
+      OBJECTS_DO_SILENT({ m_def->add_object_from_json(objectJson); });
       m_object++;
       m_nested_ready = false;
       return true;
@@ -230,7 +230,7 @@ public:
       while (m_link < (int)linksArr.size()) {
         data::json::value& link = linksArr[m_link++];
         if (link.type() == data::json::value::TYPE_OBJECT) {
-          PROPERTIES_DO_SILENT({
+          OBJECTS_DO_SILENT({
             m_def->add_link_from_json(link.unwrap<data::json::object>(),
                                       m_link - 1);
           });

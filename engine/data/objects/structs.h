@@ -4,7 +4,6 @@
 #include "../../dll.h"
 #include "../../structs.h"
 #include "../json/jsmnpp.h"
-#include "../property.h"
 #include "./enums.h"
 
 namespace scene{
@@ -13,6 +12,18 @@ namespace scene{
 }
 
 namespace data {
+
+// While it is on, objects and links are put together without reacting yet: an
+// object added to a graph is not updated at once, and set_alive does not tell
+// the og or the graph.
+extern ENGINE_DATA bool objects_silent_mode_enabled;
+
+#define OBJECTS_DO_SILENT(code)                                                \
+  {                                                                            \
+    const bool old_objects_silent_state = data::objects_silent_mode_enabled;   \
+    data::objects_silent_mode_enabled = true;                                  \
+    { code } data::objects_silent_mode_enabled = old_objects_silent_state;     \
+  }
 
 class game_object;
 // class game_object_set;

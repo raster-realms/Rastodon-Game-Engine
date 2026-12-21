@@ -20,7 +20,7 @@ public:
 
   virtual structs::string get_id();
 
-  property_int version;
+  int64 version;
   og_definition* definition;
   structs::string og_path;
 

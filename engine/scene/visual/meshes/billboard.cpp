@@ -178,12 +178,6 @@ billboard::update_basis()
 }
 
 void
-billboard::on_property_changed(bool silent)
-{
-  (void)silent;
-}
-
-void
 billboard::update(const float dt)
 {
   if (m_albedo == NULL && texture_path.getLength() > 0) {

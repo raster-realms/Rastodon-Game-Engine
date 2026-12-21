@@ -2,7 +2,6 @@
 #define ENGINE_SCENE_SCENE_H_
 
 #include "../dll.h"
-#include "../data/property.h"
 #include "../geom.h"
 #include "../math.h"
 #include "../platf.h"

@@ -355,12 +355,6 @@ text_label::update_basis()
 }
 
 void
-text_label::on_property_changed(bool silent)
-{
-  (void)silent;
-}
-
-void
 text_label::update(const float dt)
 {
   sync_to_pool();

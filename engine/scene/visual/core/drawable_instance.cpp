@@ -30,16 +30,16 @@ drawlist_ref::requirements::requirements(::scene::visual::drawlist* drawList)
 drawable_instance::drawable_instance()
   : data::component((uint32)data::component_type::COMP_DRAWABLE_INST)
   , m_drawable(NULL)
-  , visible("visible", false, this)
-  , drawlist("drawlist", drawlist_ref(), this)
+  , visible(false, this)
+  , drawlist(drawlist_ref(), this)
 {
 }
 
 drawable_instance::drawable_instance(::scene::visual::drawable& drwable)
   : data::component((uint32)data::component_type::COMP_DRAWABLE_INST)
   , m_drawable(&drwable)
-  , visible("visible", false, this)
-  , drawlist("drawlist", drawlist_ref(), this)
+  , visible(false, this)
+  , drawlist(drawlist_ref(), this)
 {
   ASSERT(m_drawable != NULL);
 }
@@ -47,8 +47,8 @@ drawable_instance::drawable_instance(::scene::visual::drawable& drwable)
 drawable_instance::drawable_instance(::scene::visual::drawlist& dlist)
   : data::component((uint32)data::component_type::COMP_DRAWABLE_INST)
   , m_drawable(dlist.m_drawable_type)
-  , visible("visible", false, this)
-  , drawlist("drawlist", drawlist_ref(&dlist), this)
+  , visible(false, this)
+  , drawlist(drawlist_ref(&dlist), this)
 {
   ASSERT(drawlist->ref != NULL);
   set_drawlist(drawlist->ref);
@@ -58,8 +58,8 @@ drawable_instance::drawable_instance(
   const ::scene::visual::drawable_instance& orig)
   : data::component((uint32)data::component_type::COMP_DRAWABLE_INST)
   , m_drawable(orig.m_drawable)
-  , visible("visible", *orig.visible, this)
-  , drawlist("drawlist", drawlist_ref(orig.drawlist->ref), this)
+  , visible(*orig.visible, this)
+  , drawlist(drawlist_ref(orig.drawlist->ref), this)
 {
   // (no drawable in a billboard or a text label: a pool draws them)
   m_hidden = orig.m_hidden;
@@ -159,12 +159,6 @@ drawable_instance::on_instance_draw(::scene::visual::material* mat)
 }
 
 void
-drawable_instance::on_property_changed(bool silent)
-{
-  update_drawlist();
-}
-
-void
 drawable_instance::set_visibility_fast(bool isVisible)
 {
   // Keep `visible` honest for a soft deleted object, otherwise the culling
@@ -172,7 +166,7 @@ drawable_instance::set_visibility_fast(bool isVisible)
   if (m_hidden || (isVisible && ctx != NULL && !ctx->is_alive())) {
     isVisible = false;
   }
-  visible.val = isVisible;
+  *visible() = isVisible;
 
   ::scene::visual::drawlist* dl = drawlist->ref;
   const _size idx = drawlist->drawlist_index;
@@ -208,8 +202,7 @@ drawable_instance::set_drawlist(::scene::visual::drawlist* newDrawlist)
       newDrawlist,
       /* Clear the per-instance drawlist requirements to save memory,
          because we have a drawlist set, which has all the info required. */
-      NULL),
-    true);
+      NULL));
 }
 
 void
@@ -255,29 +248,3 @@ drawable_instance::update_drawlist()
 
 } // namespace visual
 } // namespace scene
-
-namespace data {
-
-namespace json {
-
-template<>
-bool
-parse<::scene::visual::drawlist_ref>(data::json::value* val,
-                                   ::scene::visual::drawlist_ref* outp)
-{
-  // bool res = parse<data::g_id>(val, outp);
-  // ASSERT(!res || outp->gtype == data::g_type::GTYPE_OBJECT);
-  // return res;
-  return true;
-}
-
-template<>
-bool
-to_json<::scene::visual::drawlist_ref>(::scene::visual::drawlist_ref& val,
-                                     data::json::value* outp)
-{
-  return true;
-}
-
-}
-}

@@ -2,7 +2,7 @@
 #define ENGINE_GEOM_TRANSFORM_H_
 
 #include "../data/objects.h"
-#include "../data/property.h"
+#include "../data/watched.h"
 #include "../math.h"
 
 namespace geom {
@@ -42,11 +42,12 @@ public:
   bool m_use_parent_scale;
   bool m_is_updated;
 
-  void on_property_changed(bool silent) override;
+  // (pos, rot or scale was set)
+  void value_changed() { m_is_updated = true; }
 
-  data::property<math::vec3> pos;
-  data::property<math::quat> rot;
-  data::property<math::mat3> scale;
+  data::watched<math::vec3, transform> pos;
+  data::watched<math::quat, transform> rot;
+  data::watched<math::mat3, transform> scale;
 
   inline bool is_changed() const { return m_is_changed_this_frame; }
 

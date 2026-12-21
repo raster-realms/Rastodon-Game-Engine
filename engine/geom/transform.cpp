@@ -7,9 +7,9 @@ transform::transform(const math::basis& locbas,
                      const bool useparscal)
   : data::component((uint32)data::component_type::COMP_TRANSFORM)
 
-  , pos("pos", locbas.pos(), this)
-  , rot("rot", locbas.rot(), this)
-  , scale("scale", locbas.scale(), this)
+  , pos(locbas.pos(), this)
+  , rot(locbas.rot(), this)
+  , scale(locbas.scale(), this)
 
   , m_use_parent_rot(useparrot)
   , m_use_parent_scale(useparscal)
@@ -21,9 +21,9 @@ transform::transform(const math::basis& locbas,
 transform::transform(const transform& oth)
   : data::component((uint32)data::component_type::COMP_TRANSFORM)
 
-  , pos("pos", *oth.pos, this)
-  , rot("rot", *oth.rot, this)
-  , scale("scale", *oth.scale, this)
+  , pos(*oth.pos, this)
+  , rot(*oth.rot, this)
+  , scale(*oth.scale, this)
 
   , m_use_parent_rot(oth.m_use_parent_rot)
   , m_use_parent_scale(oth.m_use_parent_scale)
@@ -183,38 +183,50 @@ transform::refresh_world()
 }
 
 void
-transform::on_property_changed(bool silent)
-{
-  m_is_updated = true;
-}
-void
 transform::to_json(data::json::object* changes_obj)
 {
-  component::to_json(changes_obj);
-  // optimizations to save space
-
-  if (*scale == math::mat3()) {
-    if ((*changes_obj)["scale"].type() != data::json::value::TYPE_NIL) {
-      (*changes_obj).map().remove("scale");
-    }
+  // (the ones that are the default are left out)
+  if (*pos != math::vec3()) {
+    math::vec3 val = *pos;
+    data::json::to_json(val, &(*changes_obj)["pos"]);
   }
-
-  if (*rot == math::quat()) {
-    if ((*changes_obj)["rot"].type() != data::json::value::TYPE_NIL) {
-      (*changes_obj).map().remove("rot");
-    }
+  if (*rot != math::quat()) {
+    math::quat val = *rot;
+    data::json::to_json(val, &(*changes_obj)["rot"]);
   }
-
-  if (*pos == math::vec3()) {
-    if ((*changes_obj)["pos"].type() != data::json::value::TYPE_NIL) {
-      (*changes_obj).map().remove("pos");
-    }
+  if (*scale != math::mat3()) {
+    math::mat3 val = *scale;
+    data::json::to_json(val, &(*changes_obj)["scale"]);
   }
 }
 void
 transform::from_json(data::json::object* changes_obj)
 {
-  component::from_json(changes_obj);
+  data::json::value* val = &(*changes_obj)["pos"];
+  if (val->type() != data::json::value::TYPE_NIL) {
+    math::vec3 newval = math::vec3();
+    const bool parsed = data::json::parse(val, &newval);
+    ASSERT(parsed);
+    (void)parsed;
+    *pos() = newval;
+  }
+  val = &(*changes_obj)["rot"];
+  if (val->type() != data::json::value::TYPE_NIL) {
+    math::quat newval = math::quat();
+    const bool parsed = data::json::parse(val, &newval);
+    ASSERT(parsed);
+    (void)parsed;
+    *rot() = newval;
+  }
+  val = &(*changes_obj)["scale"];
+  if (val->type() != data::json::value::TYPE_NIL) {
+    math::mat3 newval = math::mat3();
+    const bool parsed = data::json::parse(val, &newval);
+    ASSERT(parsed);
+    (void)parsed;
+    *scale() = newval;
+  }
+  m_is_updated = true;
 }
 
 } // namespace geom

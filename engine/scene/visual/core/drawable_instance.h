@@ -187,7 +187,7 @@ public:
   // visibility
   inline void set_visibility(bool isVisible)
   {
-    visible.set(isVisible && !m_hidden, true);
+    visible.set(isVisible && !m_hidden);
   }
   void set_visibility_fast(bool isVisible);
 
@@ -207,8 +207,10 @@ public:
 
   mCLONEABLE(drawable_instance);
 
-  data::property<bool> visible;
-  data::property<drawlist_ref> drawlist;
+  // (setting either one puts the instance in its drawlist again)
+  data::watched<bool, drawable_instance> visible;
+  data::watched<drawlist_ref, drawable_instance> drawlist;
+  void value_changed() { update_drawlist(); }
 
   // kept out of shadow maps: an object the game hides for good (a collider
   // stand-in, say) must not be shown for a shadow pass, nor be tested for one
@@ -240,9 +242,6 @@ protected:
   // ::scene::visual::drawlist* m_drawlist;
   ::scene::visual::drawable* m_drawable;
   // datactx* m_datactx;
-
-  // watched property dictionary
-  virtual void on_property_changed(bool silent) override;
 
   void unset_drawlist_internal();
   void set_drawlist_internal(::scene::visual::drawlist* drawlist);

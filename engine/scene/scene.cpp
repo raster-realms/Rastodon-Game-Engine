@@ -831,7 +831,7 @@ scene::connect_drawable_inst(::scene::visual::drawable_instance* drawableInst)
         existingList->instances()[idx] == drawableInst) {
       return;
     }
-    drawableInst->drawlist.set(::scene::visual::drawlist_ref(), true);
+    drawableInst->drawlist.set(::scene::visual::drawlist_ref());
   }
 
   if (drawableInst->drawable() == NULL) {
@@ -953,7 +953,7 @@ scene::spawn_og(const structs::string& ogPath)
 
   data::game_object* host = new data::game_object(
     data::NULL_GOID, data::game_object::OBJTYPE_STATIC, ogPath);
-  PROPERTIES_DO_SILENT({
+  OBJECTS_DO_SILENT({
     host->set(new geom::transform(), true, true);
     host->set_alive(true);
     add_game_object(host);
