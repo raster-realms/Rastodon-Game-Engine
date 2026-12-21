@@ -9,7 +9,7 @@ namespace structs {
   {
   public:
     inline weighted(): weight(0.0) {}
-    inline weighted(T& ctx, double wght): context(ctx), weight(wght) {}
+    inline weighted(const T& ctx, double wght): context(ctx), weight(wght) {}
     inline weighted(const weighted& oth): context(oth.context), weight(oth.weight) {}
 
     virtual ~weighted(){}
