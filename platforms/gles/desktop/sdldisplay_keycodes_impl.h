@@ -1,6 +1,6 @@
 #include "./sdldisplay.h"
 
-#include "../../input.h"
+#include <engine/input.h>
 
 int sdl_display::inputKeyToKeyCode(int code)
 {

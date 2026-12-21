@@ -8,27 +8,18 @@
 
 #include <engine/rend/helpers.h>
 
-#include "../../rend_init.h"
-#include "../../input.h"
-#include "../../platf.h"
-#include "../../settings.h"
+#include <engine/rend_init.h>
+#include <engine/input.h>
+#include <engine/platf.h>
+#include <engine/settings.h>
 #include "./sdldisplay.h"
 
 static SDL_JoystickID s_padIds[input::joystick::PAD_MAX] = {};
-static sdl_display_maker s_displayMaker = NULL;
 
-void
-set_sdl_display_maker(sdl_display_maker maker)
+// the GL platform's window: SDL's, with a GL context
+platf::display*
+platf::make_display(const int width, const int height, const structs::string& title)
 {
-  s_displayMaker = maker;
-}
-
-sdl_display*
-make_sdl_display(const int width, const int height, const structs::string& title)
-{
-  if (s_displayMaker != NULL) {
-    return s_displayMaker(width, height, title);
-  }
   return new sdl_display(width, height, title);
 }
 

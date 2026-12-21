@@ -46,5 +46,9 @@ namespace platf
     structs::string m_title;
   };
 
+  // The window of the platform the program is built with: that platform makes
+  // it (the GL one an SDL window with a GL context).
+  display* make_display(const int width, const int height, const structs::string& title);
+
 }
 #endif

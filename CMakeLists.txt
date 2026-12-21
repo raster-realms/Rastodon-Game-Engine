@@ -168,7 +168,12 @@ file(GLOB ENGINE_SOURCES
   ${RASTODON_DIR}/engine/game/*.cpp
   ${RASTODON_DIR}/engine/game/*/*.cpp
   ${RASTODON_DIR}/platforms/gles/passes/*.cpp
+  ${RASTODON_DIR}/platforms/gles/desktop/*.cpp
   ${RASTODON_DIR}/engine/*.cpp)
+# for a renderer of its own outside the engine: what the engine is made of
+# (with the GL platform's passes and window), and the files packed into it
+set_property(GLOBAL PROPERTY RASTODON_ENGINE_SOURCES "${ENGINE_SOURCES}")
+set_property(GLOBAL PROPERTY RASTODON_PACKED_SOURCE "${RASTODON_PACKED_SOURCE}")
 add_library(rastodon STATIC ${ENGINE_SOURCES} ${RASTODON_PACKED_SOURCE})
 add_library(rastodon_debug STATIC ${ENGINE_SOURCES} ${RASTODON_PACKED_SOURCE})
 foreach(ENGINE rastodon rastodon_debug)
