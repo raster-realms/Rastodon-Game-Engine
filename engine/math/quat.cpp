@@ -3,6 +3,7 @@
 #include "./basis.h"
 #include "./functions.h"
 
+#include <cmath>
 #include <iostream>
 #include <math.h>
 

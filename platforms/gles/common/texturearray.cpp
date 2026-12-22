@@ -57,10 +57,6 @@ texture_array::init()
   glGenTextures(1, &m_texture);
   glBindTexture(m_texturetype, m_texture);
 
-#if ENV_PLATF == cENV_WEB
-  if (m_internalformat == GL_RGBA)
-    m_internalformat = GL_RGBA8;
-#endif
   glTexStorage3D(GL_TEXTURE_2D_ARRAY, 5, m_internalformat, wf_, hf_, m_nmaps);
   glTexImage3D(GL_TEXTURE_2D_ARRAY,
                0,

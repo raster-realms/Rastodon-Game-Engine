@@ -286,7 +286,8 @@ make(const std::string& slangc, const std::string& includes, const job& j)
   // the same names under the HLSL folder: x.frag[+DEFINES][+ENV_MODE_DEBUG].hlsl
   // and .json; a debug one only where it differs
   const fs::path to = fs::path(s_hlsl_folder) / fs::relative(fs::path(file), j.root);
-  fs::create_directories(to.parent_path());
+  std::error_code ignored; // (another thread may make the folder at the same time)
+  fs::create_directories(to.parent_path(), ignored);
   for (int d = 0; d < 2; ++d) {
     const std::string base = to.string() + (d == 1 ? "+ENV_MODE_DEBUG" : "");
     const fs::path tmp = base + ".json.tmp";
@@ -295,10 +296,10 @@ make(const std::string& slangc, const std::string& includes, const job& j)
       return;
     }
     const std::string reflection = read_file(tmp);
-    fs::remove(tmp);
+    fs::remove(tmp, ignored);
     if (d == 1 && fs::exists(to.string() + ".hlsl") && read_file(to.string() + ".hlsl") == hlsl) {
-      fs::remove(base + ".hlsl");
-      fs::remove(base + ".json");
+      fs::remove(base + ".hlsl", ignored);
+      fs::remove(base + ".json", ignored);
       continue;
     }
     write_if_new(base + ".hlsl", hlsl);
@@ -364,7 +365,11 @@ main(int argc, char** argv)
   for (unsigned int t = 0; t < count; ++t) {
     threads.emplace_back([&]() {
       for (size_t i; (i = next++) < jobs.size();) {
-        make(slangc, includes, jobs[i]);
+        try {
+          make(slangc, includes, jobs[i]);
+        } catch (const std::exception& e) {
+          fail(jobs[i].source, e.what());
+        }
       }
     });
   }

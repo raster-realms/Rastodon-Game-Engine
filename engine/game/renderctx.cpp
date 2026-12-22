@@ -541,7 +541,7 @@ deferred_render_ctx::run_game_pass(const render_pipeline::pass& pass, render_fra
     frame.picture = get_alt_screen_color_map(frame.picture);
     fb_screen->set_colormap_texture(frame.picture, 0, false);
   }
-  game_pass_bind bind = { &pass, code, textures.size(), apply_settings };
+  game_pass_bind bind = { &pass, code, (int)textures.size(), apply_settings };
   gl::framebuffer::render_quad(shader,
                                textures,
                                math::vec4(0.0f, 0.0f, fb_screen->m_width, fb_screen->m_height),

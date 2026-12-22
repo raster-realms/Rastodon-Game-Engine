@@ -42,11 +42,7 @@ namespace gl {
   {
     create_texture();
 
-  #if ENV_PLATF==cENV_WEB
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, m_width, m_height, 0, GL_LUMINANCE, GL_UNSIGNED_BYTE, m_imageData);
-  #else
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, m_width, m_height, 0, GL_RED, GL_UNSIGNED_BYTE, m_imageData);
-  #endif
     ASSERT(m_texture != GL_INVALID_VALUE);
 
     post_create_texture();
@@ -84,17 +80,6 @@ namespace gl {
     mSAFE_DELETE_ARR(ttfBuffer);
 
     glBindTexture(m_texturetype, m_texture);
-#if ENV_PLATF == cENV_WEB
-    glTexImage2D(GL_TEXTURE_2D,
-                 0,
-                 GL_LUMINANCE,
-                 m_width,
-                 m_height,
-                 0,
-                 GL_LUMINANCE,
-                 GL_UNSIGNED_BYTE,
-                 m_imageData);
-#else
     glTexImage2D(GL_TEXTURE_2D,
                  0,
                  GL_RED,
@@ -104,7 +89,6 @@ namespace gl {
                  GL_RED,
                  GL_UNSIGNED_BYTE,
                  m_imageData);
-#endif
     post_create_texture();
     return true;
   }

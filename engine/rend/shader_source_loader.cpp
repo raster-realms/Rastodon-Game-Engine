@@ -105,9 +105,12 @@ shader_preamble(bool editor_mode)
   (void)editor_mode;
   return structs::string("#version 300 es\n"
                          "#define ENV_GLES 1\n"
-                         "precision mediump float;\n"
-                         "precision mediump sampler2DArray;\n"
-                         "precision mediump sampler2D;\n");
+                         "precision highp float;\n"
+                         "precision highp int;\n"
+                         "precision highp sampler2D;\n"
+                         "precision highp sampler2DArray;\n"
+                         "precision highp sampler2DShadow;\n"
+                         "precision highp sampler3D;\n");
 #else
   if (editor_mode) {
     return structs::string("#version 330\n"

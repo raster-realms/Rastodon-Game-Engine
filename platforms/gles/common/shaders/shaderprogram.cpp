@@ -39,7 +39,6 @@ shader_program::release()
 
   glDeleteProgram(id);
   id = cNPOS32;
-  m_attrs.clear();
 }
 
 void

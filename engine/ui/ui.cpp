@@ -496,13 +496,10 @@ ui::buildProtQuad()
   m_vertexArrayObject = ctx->create_vertex_layout();
   ctx->bind_vertex_layout(m_vertexArrayObject);
 
-  const uint32 PROT_POS_VB = m_shader->get_program_attr_index("pos");
-  // ASSERT(m_shader->attrs()["transform"] != NULL);
-  const uint32 TR_VB = m_shader->get_program_attr_index(
-    "transform"); //*m_shader->attrs()["transform"];
-  const uint32 UVS_VB =
-    m_shader->get_program_attr_index("uvs"); //*m_shader->attrs()["uvs"];
-  ASSERT(PROT_POS_VB != cNPOS32 && TR_VB != cNPOS32 && UVS_VB != cNPOS32)
+  // the inputs' locations, as ui.vert.slang gives them
+  const uint32 PROT_POS_VB = 0;
+  const uint32 TR_VB = 1; // (a matrix: 1 to 4)
+  const uint32 UVS_VB = 5;
 
   m_vertexBufferObjects[0] = ctx->create_buffer(
     rend::buffer_target::BUFTARGET_VERTEX,
@@ -511,8 +508,8 @@ ui::buildProtQuad()
     &vertices[0]);
   ctx->bind_buffer(rend::buffer_target::BUFTARGET_VERTEX, m_vertexBufferObjects[0]);
   ctx->enable_vertex_attrib_array(PROT_POS_VB);
-  ctx->vertex_attrib_pointer(0, 3, rend::attribute_type::ATTRTYPE_FLOAT, false, 0, 0);
-  ctx->vertex_attrib_divisor(0, 0);
+  ctx->vertex_attrib_pointer(PROT_POS_VB, 3, rend::attribute_type::ATTRTYPE_FLOAT, false, 0, 0);
+  ctx->vertex_attrib_divisor(PROT_POS_VB, 0);
 
   m_vertexBufferObjects[1] = ctx->create_buffer(
     rend::buffer_target::BUFTARGET_VERTEX,

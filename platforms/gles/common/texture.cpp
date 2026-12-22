@@ -445,21 +445,12 @@ create_depthmap(const structs::string& name,
                 const uint32 twidth,
                 const uint32 theight)
 {
-#if ENV_PLATF == cENV_WEB
-  return new gl::texture(name.cstr(),
-                         twidth,
-                         theight,
-                         GL_DEPTH_COMPONENT16,
-                         GL_DEPTH_COMPONENT,
-                         GL_UNSIGNED_SHORT);
-#else
   return new gl::texture(name.cstr(),
                          twidth,
                          theight,
                          GL_DEPTH_COMPONENT,
                          GL_DEPTH_COMPONENT,
                          GL_UNSIGNED_SHORT);
-#endif
 }
 
 }

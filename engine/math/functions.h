@@ -4,6 +4,8 @@
 #include "../dll.h"
 #include "./constants.h"
 
+#include <utility>
+
 // A check of the debug builds: says what failed and where, and goes on.
 #ifdef ENV_MODE_DEBUG
 #define MATH_ASSERT(expr)                                                      \
@@ -112,14 +114,8 @@ sign(const T x)
   return x > 0 ? 1 : (x < 0 ? -1 : 0);
 }
 
-template<class T>
-inline void
-swap(T& a, T& b)
-{
-  T tmp = a;
-  a = b;
-  b = tmp;
-}
+// (the standard one: another of the same name would clash with it for our types)
+using std::swap;
 
 // rands
 extern ENGINE_DATA int vRSEED;
@@ -240,6 +236,7 @@ atan2(float y, float x)
 #define USE_MATH_H_IMPL
 #ifdef USE_MATH_H_IMPL
 
+#include <utility>
 #include <math.h>
 
 namespace math {

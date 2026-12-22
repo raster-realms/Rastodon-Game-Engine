@@ -87,15 +87,6 @@ public:
 
   structs::string name;
 
-  GLuint get_program_attr_index(const structs::string& attrName)
-  {
-    GLuint* attr = m_attrs[attrName];
-    if (attr == NULL) {
-      return m_attrs.set(attrName, glGetAttribLocation(id, attrName.cstr()));
-    }
-    return *attr;
-  }
-
   // a whole-number pair (ivec2)
   void uniform2i(_size location, int x, int y);
 
@@ -114,8 +105,6 @@ public:
 
 private:
   void release();
-
-  structs::hashmap<structs::string, GLuint> m_attrs;
 
   GLint m_uniform_loc_cache[UL_UNIFORM_LOC_CACHE_SIZE];
 

@@ -186,14 +186,6 @@ public:
     return m_active_program->get_uniform_locat(varname);
   }
 
-  // program variables
-  inline const GLuint get_program_attr_index(
-    const structs::string& attrName) const
-  {
-    ASSERT(m_active_program != NULL);
-    return m_active_program->get_program_attr_index(attrName);
-  }
-
   // shadow program
   inline bool has_shadow_program() const
   {
