@@ -143,9 +143,7 @@ debug_drawable::unbind()
 
   rend::context()->bind_vertex_layout(rend::INVALID_VERTEX_LAYOUT);
   rend::context()->set_line_width(1.0f);
-#if !(ENV_PLATF == cENV_WEB)
   rend::context()->set_point_size(1.0f);
-#endif
 
   drawable::unbind(); // sets the state to ready
 }

@@ -2,6 +2,7 @@
 // knows: GPU_SKIN_PALETTE_INSTANCED GPU_SKIN_TEXTURE IS_INSTANCED
 uniform sampler2D jointAnimTex;
 
+uniform vec2 retro_grid;
 uniform int useJointAnimTex;
 uniform float skinAnimFrameCount;
 uniform mat4x4  jointTransforms[64];

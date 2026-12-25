@@ -8,19 +8,12 @@
 #include "./constants.h"
 #include "./platf/functions.h"
 
-#if ENV_PLATF == cENV_ANDROID
-#define mLOG(typ, ...)
-// #elif ENV_PLATF == cENV_WEB
-// #define mLOG(...) {char outp[256]; platf::sprintf(outp, __VA_ARGS__);
-// platf::log(outp);}
-#else
 #define mLOG(typ, ...)                                                         \
   {                                                                            \
     char outp[256];                                                            \
     platf::snprintf(outp, 256, __VA_ARGS__);                                  \
     platf::log(outp, typ);                                                     \
   }
-#endif
 
 // DEBUGGING
 #ifdef ENV_MODE_DEBUG
@@ -28,14 +21,7 @@
 // #define DEBUG_NEW new(__FILE__, __LINE__)
 // #define new DEBUG_NEW
 
-#if ENV_PLATF == cENV_LINUX
-#define mDEBUGBREAK() raise(SIGTRAP);
-#elif ENV_PLATF == cENV_WIN
-#include <crtdbg.h>
-#define mDEBUGBREAK() _CrtDbgBreak();
-#else
-#define mDEBUGBREAK()
-#endif
+#define mDEBUGBREAK() platf::debug_break();
 
 // #define LOG_EVENT(message) mLOG(platf::log_type::NOTICE, "%s:\n  %s:%d\n
 // %s\n", message, __FILE__, __LINE__, __FUNCTION__);

@@ -65,6 +65,9 @@ public:
     // on a wide screen: black bars at the sides); screen.frag
     int retro_size[2] = { 0, 0 };
     float retro_fill = 1.0f;
+    // and its meshes: their corners jump from big pixel to big pixel, their
+    // pictures bend (mesh_vertex.slang)
+    bool retro_meshes = false;
     // the finished picture's colour tone, each as it is at its default; the
     // UI drawn over it keeps its own colours (screen.frag)
     struct picture_tone
@@ -85,6 +88,10 @@ public:
     // bright (0: nothing), the rest is darkened by this much (0..1)
     float picture_front = 0.0f;
     float picture_dark = 0.0f;
+    // the part of the window the finished picture is drawn in, as shares of it:
+    // left, top, width, height (a game with several views draws each in its
+    // own; the camera's aspect is to be the part's)
+    float picture_part[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
     int shadow_map_size = 0;
     antialising_type aa_type = antialising_type::AA_FXAA;
 

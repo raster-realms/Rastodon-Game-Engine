@@ -38,23 +38,14 @@ create_sun_cascade_atlas(const structs::string& name)
   const int atlasH = sun_cascade_atlas_height();
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
     rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
-#if ENV_PLATF == cENV_WEB
+  const rend::depth_format depth = rend::context()->shadow_depth_format();
   gl::texture* tex = new gl::texture(name.cstr(),
                                      atlasW,
                                      atlasH,
                                      rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT16,
-                                     rend::consts::UNSIGNED_SHORT,
+                                     depth.internal,
+                                     depth.type,
                                      textpar_);
-#else
-  gl::texture* tex = new gl::texture(name.cstr(),
-                                     atlasW,
-                                     atlasH,
-                                     rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT32F,
-                                     rend::consts::FLOAT,
-                                     textpar_);
-#endif
   tex->configure_shadow_depth_sampler();
   return tex;
 }
@@ -64,23 +55,14 @@ create_sun_probe_shadow_tex(const structs::string& name)
 {
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
     rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
-#if ENV_PLATF == cENV_WEB
+  const rend::depth_format depth = rend::context()->shadow_depth_format();
   gl::texture* tex = new gl::texture(name.cstr(),
                                      SUN_CASCADE_TILE_SIZE,
                                      SUN_CASCADE_TILE_SIZE,
                                      rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT16,
-                                     rend::consts::UNSIGNED_SHORT,
+                                     depth.internal,
+                                     depth.type,
                                      textpar_);
-#else
-  gl::texture* tex = new gl::texture(name.cstr(),
-                                     SUN_CASCADE_TILE_SIZE,
-                                     SUN_CASCADE_TILE_SIZE,
-                                     rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT32F,
-                                     rend::consts::FLOAT,
-                                     textpar_);
-#endif
   tex->configure_shadow_depth_sampler();
   return tex;
 }
@@ -594,23 +576,14 @@ create_sun_world_map(const structs::string& name, int size)
 {
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
     rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
-#if ENV_PLATF == cENV_WEB
+  const rend::depth_format depth = rend::context()->shadow_depth_format();
   gl::texture* tex = new gl::texture(name.cstr(),
                                      size,
                                      size,
                                      rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT16,
-                                     rend::consts::UNSIGNED_SHORT,
+                                     depth.internal,
+                                     depth.type,
                                      textpar_);
-#else
-  gl::texture* tex = new gl::texture(name.cstr(),
-                                     size,
-                                     size,
-                                     rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT32F,
-                                     rend::consts::FLOAT,
-                                     textpar_);
-#endif
   tex->configure_shadow_depth_sampler();
   return tex;
 }
@@ -677,52 +650,120 @@ bake_sun_world_shadow(scene* scene,
     scene->active_camera = sceneActiveCamera;
   }
 
-#if ENV_PLATF != cENV_WEB
-  // debug: the baked depths as a 1024 px greyscale image (nearest to the
-  // sun of each 4x4 block, dark is near) in the working directory
-  if (getenv("ENGINE_DUMP_SUN_WORLD") != NULL) {
-    const int n = lght->sun_world_size;
-    std::vector<float> px((size_t)n * (size_t)n);
-    lght->sun_world_map->read_depth_float(px.data(), px.size());
-    // "full": every texel (a large file), else at most 1024 a side
-    const bool full = strcmp(getenv("ENGINE_DUMP_SUN_WORLD"), "full") == 0;
-    const int step = !full && n > 1024 ? n / 1024 : 1;
-    const int m = n / step;
-    float lo = 1.0f, hi = 0.0f;
-    for (float v : px) {
-      if (v < 1.0f) {
-        lo = math::fmin(lo, v);
-        hi = math::fmax(hi, v);
-      }
-    }
-    FILE* f = fopen("sun_world_shadow.pgm", "wb");
-    if (f != NULL) {
-      fprintf(f, "P5\n%d %d\n255\n", m, m);
-      std::vector<unsigned char> row((size_t)m);
-      for (int y = m - 1; y >= 0; --y) {
-        for (int x = 0; x < m; ++x) {
-          float v = 1.0f;
-          for (int j = 0; j < step; ++j) {
-            for (int i = 0; i < step; ++i) {
-              v = math::fmin(v, px[(size_t)(y * step + j) * n + (size_t)(x * step + i)]);
-            }
-          }
-          const float t = v >= 1.0f ? 1.0f : (v - lo) / math::fmax(hi - lo, 1e-6f);
-          row[(size_t)x] = (unsigned char)(t * 255.0f);
-        }
-        fwrite(row.data(), 1, row.size(), f);
-      }
-      fclose(f);
-    }
-  }
-#endif
-
   lght->sun_world_projview = projView;
   lght->sun_world_baked_dir = sunDirection;
   lght->sun_world_baked = true;
   lght->static_shadow_baked = true;
   lght->static_shadow_dirty = false;
   return true;
+}
+
+// Which casters a cascade needs. A pixel takes the first cascade it lies in, so
+// one is only read for what the view has past the cascade before: a wedge about
+// half as wide as the cascade's square. The planes stand on the wedge's outline as
+// the sun sees it.
+static void
+sun_cascade_reach(::scene::camera* viewCam,
+                  const math::mat4& projView,
+                  const math::mat4* before, // (the cascade before it, NULL for the first)
+                  shadow_reach& out)
+{
+  out.count = 0;
+  if (viewCam == NULL || viewCam->projection_type != ::scene::camera::CAM_PROJ_PERSP) {
+    return;
+  }
+  viewCam->recompute_basis_vectors();
+  // (a little wider than the view)
+  const float tanY = math::fast_tan(viewCam->fov * 0.5f * cDEG2RAD) * 1.03f;
+  const float tanX = tanY * math::fmax(viewCam->aspect, 0.01f);
+  const math::vec3 eye = viewCam->pos();
+  math::vec3 rays[4]; // to the corners of the picture, 1 m ahead
+  for (int i = 0; i < 4; ++i) {
+    rays[i] = viewCam->dir() + viewCam->right() * (i & 1 ? tanX : -tanX) + viewCam->up() * (i & 2 ? tanY : -tanY);
+  }
+
+  // from where on the view leaves the cascade before: its outer part is blended
+  // into this one (light.frag: SUN_CASCADE_TRANSITION_REGION, _PROJ_MARGIN)
+  float nearest = 0.0f;
+  if (before != NULL) {
+    const math::mat4& m = *before;
+    const float inner = 0.80f;
+    const math::vec4 rows[3] = { math::vec4(m.e00, m.e01, m.e02, m.e03),
+                                 math::vec4(m.e10, m.e11, m.e12, m.e13),
+                                 math::vec4(m.e20, m.e21, m.e22, m.e23) };
+    nearest = viewCam->zfar;
+    for (int k = 0; k < 3; ++k) {
+      const float at = rows[k].x * eye.x + rows[k].y * eye.y + rows[k].z * eye.z + rows[k].w;
+      if (fabsf(at) >= inner) {
+        nearest = 0.0f;
+      }
+      for (int i = 0; i < 4 && nearest > 0.0f; ++i) {
+        const float step = rows[k].x * rays[i].x + rows[k].y * rays[i].y + rows[k].z * rays[i].z;
+        if (fabsf(step) > 1e-9f) {
+          nearest = math::fmin(nearest, ((step > 0.0f ? inner : -inner) - at) / step);
+        }
+      }
+    }
+  }
+
+  // the wedge's corners in the cascade's square, and the outline round them
+  const math::mat4& m = projView;
+  math::vec2 corners[8];
+  for (int i = 0; i < 8; ++i) {
+    const math::vec3 p = eye + rays[i & 3] * (i < 4 ? nearest : viewCam->zfar);
+    corners[i] = math::vec2(m.e00 * p.x + m.e01 * p.y + m.e02 * p.z + m.e03,
+                            m.e10 * p.x + m.e11 * p.y + m.e12 * p.z + m.e13);
+  }
+  int start = 0;
+  for (int i = 1; i < 8; ++i) {
+    if (corners[i].x < corners[start].x ||
+        (corners[i].x == corners[start].x && corners[i].y < corners[start].y)) {
+      start = i;
+    }
+  }
+  const float margin = 0.03f; // (the blur of the shadow's edge)
+  int at = start;
+  do {
+    // the next one: all the others are to the left of the way to it
+    int next = -1;
+    for (int i = 0; i < 8; ++i) {
+      const math::vec2 to(corners[i].x - corners[at].x, corners[i].y - corners[at].y);
+      const float far = to.x * to.x + to.y * to.y;
+      if (far < 1e-10f) {
+        continue;
+      }
+      if (next >= 0) {
+        const math::vec2 best(corners[next].x - corners[at].x, corners[next].y - corners[at].y);
+        const float turn = best.x * to.y - best.y * to.x;
+        if (turn > 0.0f || (turn == 0.0f && far <= best.x * best.x + best.y * best.y)) {
+          continue;
+        }
+      }
+      next = i;
+    }
+    if (next < 0 || out.count >= shadow_reach::PLANES_MAX) {
+      out.count = 0; // (no outline: every caster is drawn)
+      return;
+    }
+    const float ex = corners[next].x - corners[at].x, ey = corners[next].y - corners[at].y;
+    const float length = math::sqrtf(ex * ex + ey * ey);
+    const float nx = ey / length, ny = -ex / length;
+    out.planes[out.count++] = math::vec4(nx * m.e00 + ny * m.e10,
+                                         nx * m.e01 + ny * m.e11,
+                                         nx * m.e02 + ny * m.e12,
+                                         nx * (m.e03 - corners[at].x) + ny * (m.e13 - corners[at].y) - margin);
+    at = next;
+  } while (corners[at].x != corners[start].x || corners[at].y != corners[start].y);
+  // (a ball's radius is measured with a normal 1 long)
+  for (int i = 0; i < out.count; ++i) {
+    math::vec4& p = out.planes[i];
+    const float length = math::sqrtf(p.x * p.x + p.y * p.y + p.z * p.z);
+    if (length < 1e-9f) {
+      out.count = 0;
+      return;
+    }
+    p = math::vec4(p.x / length, p.y / length, p.z / length, p.w / length);
+  }
 }
 
 void
@@ -826,7 +867,13 @@ bake_sun_cascaded_shadow_map(scene* scene,
     // only the casters inside this cascade's box
     geom::frustrum cascadeFrustum;
     cascadeFrustum.recomputePlanes(cascadeProjView);
-    prepare_shadow_caster_visibility_frustum(lght, livePass, cascadeFrustum);
+    // (kept for other views when not drawn each frame: then all of them)
+    shadow_reach reach;
+    if (worldMode) {
+      sun_cascade_reach(
+        sceneActiveCamera, cascadeProjView, ci > 0 ? &lght->sun_cascade_projview[ci - 1] : NULL, reach);
+    }
+    prepare_shadow_caster_visibility_frustum(lght, livePass, cascadeFrustum, &reach);
 
     scene->active_camera = lightCam;
     scene->draw(dt, t, gl::shader_program::PROGRAM_SHADOWPASS);

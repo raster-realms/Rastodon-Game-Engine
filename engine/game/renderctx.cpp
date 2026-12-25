@@ -31,15 +31,6 @@ create_depthmap(const structs::string& name,
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
     rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
 
-#if ENV_PLATF == cENV_WEB
-  gl::texture* tex = new gl::texture(name.cstr(),
-                                     twidth,
-                                     theight,
-                                     rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT16,
-                                     rend::consts::UNSIGNED_SHORT,
-                                     textpar_);
-#else
   gl::texture* tex = new gl::texture(name.cstr(),
                                      twidth,
                                      theight,
@@ -47,7 +38,6 @@ create_depthmap(const structs::string& name,
                                      rend::consts::DEPTH_COMPONENT32F,
                                      rend::consts::FLOAT,
                                      textpar_);
-#endif
   tex->configure_shadow_depth_sampler();
   return tex;
 }

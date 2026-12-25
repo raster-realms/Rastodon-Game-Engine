@@ -9,10 +9,12 @@
 #include "../../armature/armature_skin_palette.h"
 #include "../../lights/light_culling.h"
 #include "../../scene.h"
+#include "../effects/effects.h"
 #include "../meshes/meshinstance.h"
 #include "./material.h"
 
 #include "../../../data/objects/object.h"
+#include "../../../structs/sort.h"
 
 
 namespace scene {
@@ -279,43 +281,69 @@ view_volume::sees(const math::vec3& c, float radius) const
   return true;
 }
 
-bool
-drawlist::is_out_of_view(const view_volume& seen)
+float
+view_volume::depth(const math::vec3& c) const
 {
-  static const _size FEW = 8; // (a long list is cheap to draw for what it is)
-  if (call_on_instance_draw || m_invisible_ptr > FEW ||
-      m_drawable_type->get_drawable_type() != ::scene::visual::drawable_type::DRAWTYPE_MESH) {
-    return false;
-  }
+  // (its distance from the near plane)
+  const math::vec3 at(view.e00 * c.x + view.e01 * c.y + view.e02 * c.z + view.e03,
+                      view.e10 * c.x + view.e11 * c.y + view.e12 * c.z + view.e13,
+                      view.e20 * c.x + view.e21 * c.y + view.e22 * c.z + view.e23);
+  return (planes[4].x * at.x + planes[4].y * at.y + planes[4].z * at.z + planes[4].w) / math::fmax(lengths[4], 1e-6f);
+}
+
+bool
+drawlist::culls_instances() const
+{
+  return !call_on_instance_draw && m_drawable_type->get_drawable_type() == ::scene::visual::drawable_type::DRAWTYPE_MESH;
+}
+
+void
+drawlist::instance_ball(const _size i, const math::vec3& middle, const float size, math::vec3& center, float& radius)
+{
+  m_drawable_instances[i]->update_basis();
+  const drawable_instance::datactx& at = m_instances_data_buffer[i];
+  // (as the vertex shaders place it)
+  const math::mat3& s = at.m_scale;
+  const math::vec3 a(s.e00, s.e10, s.e20), b(s.e01, s.e11, s.e21), c(s.e02, s.e12, s.e22);
+  const math::vec3 p(a.dot(middle), b.dot(middle), c.dot(middle));
+  const math::vec3 q(at.m_rot.x, at.m_rot.y, at.m_rot.z);
+  center = p + q.cross(q.cross(p) + p * at.m_rot.w) * 2.0f + at.m_pos;
+  // (some room for shaders that move its vertices: plants in the wind)
+  radius = size * 0.5f * math::fmax(a.length(), math::fmax(b.length(), c.length())) * 1.1f + 0.5f;
+}
+
+bool
+drawlist::is_out_of_view(const view_volume& seen, float& nearest)
+{
+  static const _size FEW = 8; // (of a longer list, those in view are found as it is drawn)
+  nearest = 0.0f;
   math::vec3 lo, hi;
-  if (!static_cast<::scene::visual::mesh*>(m_drawable_type)->local_box(lo, hi)) {
+  if (m_invisible_ptr > FEW || !culls_instances() ||
+      !static_cast<::scene::visual::mesh*>(m_drawable_type)->local_box(lo, hi)) {
     return false;
   }
   const math::vec3 middle = (lo + hi) * 0.5f;
+  bool out = true;
   for (_size i = 0; i < m_invisible_ptr; ++i) {
     if (m_drawable_instances[i] == NULL) {
       continue;
     }
-    m_drawable_instances[i]->update_basis();
-    const drawable_instance::datactx& at = m_instances_data_buffer[i];
-    // (as the vertex shaders place it)
-    const math::mat3& s = at.m_scale;
-    const math::vec3 a(s.e00, s.e10, s.e20), b(s.e01, s.e11, s.e21), c(s.e02, s.e12, s.e22);
-    const math::vec3 p(a.dot(middle), b.dot(middle), c.dot(middle));
-    const math::vec3 q(at.m_rot.x, at.m_rot.y, at.m_rot.z);
-    const math::vec3 center = p + q.cross(q.cross(p) + p * at.m_rot.w) * 2.0f + at.m_pos;
-    const float scale = math::fmax(a.length(), math::fmax(b.length(), c.length()));
-    // (some room for shaders that move its vertices: plants in the wind)
-    if (seen.sees(center, (hi - lo).length() * 0.5f * scale * 1.1f + 0.5f)) {
-      return false;
+    math::vec3 center;
+    float radius = 0.0f;
+    instance_ball(i, middle, (hi - lo).length(), center, radius);
+    if (seen.sees(center, radius)) {
+      const float away = seen.depth(center) - radius;
+      nearest = out ? away : math::fmin(nearest, away);
+      out = false;
     }
   }
-  return true;
+  return out;
 }
 
 void
 drawlist::draw(const gl::shader_program::program_type shadertype,
-               const _size locmatid)
+               const _size locmatid,
+               const view_volume* seen)
 {
   if (call_on_instance_draw || m_is_skinned_drawable) {
     last_bound_touched = true;
@@ -408,6 +436,24 @@ drawlist::draw(const gl::shader_program::program_type shadertype,
         continue;
       }
 
+#ifndef ENV_MODE_DEBUG // (the editor's picking and marks go through bind_instanced)
+      // of many instances only those in view (the skinned ones find their
+      // pose by their place in the buffer)
+      if (seen != NULL && num_instances > 8 && !m_skin_palette_instanced && !m_is_skinned_drawable && culls_instances()) {
+        const _size seenCount = pack_seen_instances(bufi, num_instances, *seen);
+        if (seenCount == 0) {
+          continue;
+        }
+        if (seenCount != cNPOS) {
+          bind_instanced_packed(bufi, seenCount, !instanced_layout_bound);
+          instanced_layout_bound = true;
+          m_drawable_type->render_instanced(locmatid, seenCount);
+          unbind_instanced(bufi, false);
+          continue;
+        }
+      }
+#endif
+
       // BIND
       bind_instanced(bufi, !instanced_layout_bound);
       instanced_layout_bound = true;
@@ -489,6 +535,7 @@ drawlist::draw(const gl::shader_program::program_type shadertype,
     drawProg->cached_uniform_loc(gl::UL_DRAW_EDITOR_PARAMS, "editor_params");
 #endif
 
+  const bool decals = seen != NULL && ::scene::visual::effects::is_decal_drawable(m_drawable_type);
   for (_size obi = 0; obi < m_invisible_ptr; obi++) {
     if (m_drawable_instances[obi] == NULL ||
         skip_shadow_caster_draw(m_drawable_instances[obi], shadertype)) {
@@ -501,6 +548,15 @@ drawlist::draw(const gl::shader_program::program_type shadertype,
 
     ::scene::visual::drawable_instance::datactx& obj_ =
       m_instances_data_buffer[obi];
+
+    if (decals) { // (a box of 2 across, scaled: none of it in view, nothing to draw)
+      const math::mat3& s = obj_.m_scale;
+      const float reach = math::sqrtf(s.e00 * s.e00 + s.e01 * s.e01 + s.e02 * s.e02 + s.e10 * s.e10 + s.e11 * s.e11 +
+                                      s.e12 * s.e12 + s.e20 * s.e20 + s.e21 * s.e21 + s.e22 * s.e22);
+      if (!seen->sees(obj_.m_pos, reach)) {
+        continue;
+      }
+    }
 
 #ifdef ENV_MODE_DEBUG
     const float editorStyleY= obj_.m_editor_params.y;
@@ -639,6 +695,38 @@ drawlist::pack_shadow_instances(const _size bufi, const _size num_instances)
     count++;
   }
   return count;
+}
+
+_size
+drawlist::pack_seen_instances(const _size bufi, const _size num_instances, const view_volume& seen)
+{
+  math::vec3 lo, hi;
+  if (!static_cast<::scene::visual::mesh*>(m_drawable_type)->local_box(lo, hi)) {
+    return cNPOS;
+  }
+  const _size base = m_max_instance_per_buffer * bufi;
+  const math::vec3 middle = (lo + hi) * 0.5f;
+  const float size = (hi - lo).length();
+  m_seen_instances.clear_size();
+  for (_size obi = base; obi < base + num_instances; ++obi) {
+    if (m_drawable_instances[obi] == NULL) {
+      continue;
+    }
+    math::vec3 center;
+    float radius = 0.0f;
+    instance_ball(obi, middle, size, center, radius);
+    if (seen.sees(center, radius)) {
+      m_seen_instances.push_back({ seen.depth(center), obi });
+    }
+  }
+  structs::sort(m_seen_instances, m_seen_sort_room, [](const seen_instance& a, const seen_instance& b) { return a.depth < b.depth; });
+  if (m_shadow_pack.size() < num_instances) {
+    m_shadow_pack.resize(num_instances, drawable_instance::datactx());
+  }
+  for (_size i = 0; i < m_seen_instances.size(); ++i) {
+    m_shadow_pack[i] = m_instances_data_buffer[m_seen_instances[i].index];
+  }
+  return m_seen_instances.size();
 }
 
 void

@@ -98,45 +98,6 @@ read_shader_source_file(platf::file_ifc* file,
   return dest;
 }
 
-static structs::string
-shader_preamble(bool editor_mode)
-{
-#if ENV_PLATF == cENV_WEB
-  (void)editor_mode;
-  return structs::string("#version 300 es\n"
-                         "#define ENV_GLES 1\n"
-                         "precision highp float;\n"
-                         "precision highp int;\n"
-                         "precision highp sampler2D;\n"
-                         "precision highp sampler2DArray;\n"
-                         "precision highp sampler2DShadow;\n"
-                         "precision highp sampler3D;\n");
-#else
-  if (editor_mode) {
-    return structs::string("#version 330\n"
-                           "#extension GL_ARB_shader_bit_encoding : enable\n"
-                           "precision highp float;\n"
-                           "precision highp sampler2DArray;\n"
-                           "precision highp sampler2D;\n"
-                           "#define ENV_MODE_DEBUG\n");
-  }
-#if defined(ENV_MODE_DEBUG)
-  return structs::string("#version 330\n"
-                         "#extension GL_ARB_shader_bit_encoding : enable\n"
-                         "precision highp float;\n"
-                         "precision highp sampler2DArray;\n"
-                         "precision highp sampler2D;\n"
-                         "#define ENV_MODE_DEBUG\n");
-#else
-  return structs::string("#version 330\n"
-                         "#extension GL_ARB_shader_bit_encoding : enable\n"
-                         "precision mediump float;\n"
-                         "precision mediump sampler2DArray;\n"
-                         "precision mediump sampler2D;\n");
-#endif
-#endif
-}
-
 // What comes from Slang has no defines left in it: shader_tool makes a file for
 // each set of them, "x.frag+A+B" beside "x.frag", and tells in the second line
 // which ones the shader knows. Other files stay as they are, and get the
@@ -196,7 +157,8 @@ structs::string
 build_shader_compile_source(
   const char* shader_file_path,
   const structs::hashmap<structs::string, structs::string>& compile_defines,
-  bool editor_mode)
+  bool editor_mode,
+  const char* preamble)
 {
   if (shader_file_path == NULL || shader_file_path[0] == '\0') {
     return NULL_STR;
@@ -216,7 +178,7 @@ build_shader_compile_source(
     return NULL_STR;
   }
 
-  structs::string header = shader_preamble(editor_mode);
+  structs::string header(preamble);
   char defineLine[1024] = {'\0'};
   for (int i = 0; i < compile_defines.size() && !is_made; ++i) {
     structs::pair<structs::string&, structs::string&> keyValPair =

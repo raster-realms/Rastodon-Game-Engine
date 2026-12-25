@@ -12,6 +12,7 @@
 #include "../physics.h"
 #include "../platf.h"
 #include "../settings.h"
+#include "../structs/sort.h"
 #include "./visual/effects/effects.h"
 #include "./visual/effects/gi_probe_grid.h"
 #include "./lights/light_culling.h"
@@ -149,7 +150,7 @@ scene::init()
       ::scene::camera* newCam =
         new camera(math::vec3(10.0f, 10.0f, 10.0f),        // pos
                           90.0f,                                  // fov
-                          (display->width() / display->height()), // aspect
+                          (float)display->width() / (float)display->height(), // aspect
                           0.1f,                                   // znear
                           1000.0f                                 // zfar
         );
@@ -296,6 +297,34 @@ scene::sort_draw_order()
 }
 
 void
+scene::find_seen_order(const ::scene::visual::view_volume& seen)
+{
+  structs::list<seen_binding>& run = m_seen_run;
+  run.clear_size();
+  m_seen_order.clear_size();
+  // (the decals have a pass of their own, and the others are not in it)
+  const bool decals = ::scene::visual::effects::effects_draw_filter() == ::scene::visual::effects::EFFECTS_DRAW_DECALS_ONLY;
+  const ::scene::visual::material* last = NULL;
+  for (_size i = 0; i <= m_draw_order.size(); ++i) {
+    ::scene::visual::drawlist* list = i < m_draw_order.size() ? m_draw_order[i].first : NULL;
+    const ::scene::visual::material* mat = list != NULL ? list->get_drawlist_material(m_draw_order[i].second) : NULL;
+    if (list == NULL || mat != last) {
+      structs::sort(run, m_seen_sort_room, [](const seen_binding& a, const seen_binding& b) { return a.nearest < b.nearest; });
+      for (_size k = 0; k < run.size(); ++k) {
+        m_seen_order.push_back(run[k].bind);
+      }
+      run.clear_size();
+      last = mat;
+    }
+    float nearest = 0.0f;
+    if (list != NULL && list->size_visible() > 0 &&
+        ::scene::visual::effects::is_decal_drawable(list->drawable_type()) == decals && !list->is_out_of_view(seen, nearest)) {
+      run.push_back({ nearest, m_draw_order[i] });
+    }
+  }
+}
+
+void
 scene::begin_shadow_order()
 {
   sort_draw_order();
@@ -362,8 +391,11 @@ scene::draw(const float dt,
   // loop through drawlist - material bindings and execute binding and draw
 
   sort_draw_order();
-  const auto& drawbindings_sorted__ = m_shadow_order_used ? m_shadow_order : m_draw_order;
   const ::scene::visual::view_volume seen(last_viewMatrix, last_projMatrix);
+  if (!shadow_pass) {
+    find_seen_order(seen);
+  }
+  const auto& drawbindings_sorted__ = !shadow_pass ? m_seen_order : m_shadow_order_used ? m_shadow_order : m_draw_order;
   gl::shader_program* last_render_uniform_prog = NULL;
   for (auto matdrwlst_itt = drawbindings_sorted__.begin();
        matdrwlst_itt != drawbindings_sorted__.end();
@@ -404,10 +436,6 @@ scene::draw(const float dt,
 
     const _size locatmatid = matdrwlst_itt->second;
 
-    if (!shadow_pass && drwlst_->is_out_of_view(seen)) {
-      continue;
-    }
-
     gl::shader* shad = NULL;
     drwlst_->bind_material(
       rendertype,
@@ -446,7 +474,7 @@ scene::draw(const float dt,
       extraUniforms->bind_uniforms();
     }
 
-    drwlst_->draw(rendertype, locatmatid);
+    drwlst_->draw(rendertype, locatmatid, shadow_pass ? NULL : &seen);
   }
 
   ::scene::visual::drawlist::reset_drawing();

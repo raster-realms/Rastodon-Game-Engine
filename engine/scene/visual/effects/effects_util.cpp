@@ -1,4 +1,5 @@
 #include "./effects_util.h"
+#include <engine/rend/gl_constants.h>
 
 #include "../../../data/memstore/memstore.h"
 #include "../../../data/memstore/memstore_resource.h"
@@ -67,7 +68,12 @@ load_effects_texture(const structs::string& path)
     }
   }
 
-  if (!store->load_texture(path, path, NULL)) {
+  // (not repeated: the picture's one edge would show at the other)
+  const gl::texture::tex_params params(rend::consts::WRAP_CLAMP_TO_EDGE,
+                                       rend::consts::WRAP_CLAMP_TO_EDGE,
+                                       rend::consts::FILTER_LINEAR,
+                                       rend::consts::FILTER_LINEAR);
+  if (!store->load_texture(path, path, NULL, params)) {
     return NULL;
   }
 

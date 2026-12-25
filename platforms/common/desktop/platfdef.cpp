@@ -7,11 +7,13 @@
 #include <time.h>
 
 #ifdef _WIN32
+#include <crtdbg.h>
 #include <direct.h>
 #include <errno.h>
 #include <sys/stat.h>
 #else
 #include <errno.h>
+#include <signal.h>
 #include <strings.h>
 #include <sys/stat.h>
 #endif
@@ -22,8 +24,8 @@
 
 #include <engine/rend/device.h>
 
-#include "../../platf.h"
-#include "../packed_files.h"
+#include <engine/platf.h>
+#include <engine/platf/packed_files.h>
 #include "./platfdef.h"
 
 
@@ -376,6 +378,42 @@ is_on_disk(const char* filename)
   return true;
 }
 
+char
+platf::path_separator()
+{
+#ifdef _WIN32
+  return '\\';
+#else
+  return '/';
+#endif
+}
+
+bool
+platf::paths_ignore_case()
+{
+#ifdef _WIN32
+  return true;
+#else
+  return false;
+#endif
+}
+
+bool
+platf::is_absolute_path(const char* path)
+{
+  if (path == NULL || path[0] == '\0') {
+    return false;
+  }
+  if (path[0] == '/' || path[0] == '\\') {
+    return true;
+  }
+#ifdef _WIN32
+  return path[1] == ':';
+#else
+  return false;
+#endif
+}
+
 bool
 platf::fileExists(const char* filename)
 {
@@ -439,4 +477,14 @@ platf::printgl()
   mLOG(platf::log_type::NOTICE,
        "Shading language: %s\n",
        dev->info(rend::device_info::SHADING_LANGUAGE));
+}
+
+void
+platf::debug_break()
+{
+#ifdef _WIN32
+  _CrtDbgBreak();
+#else
+  raise(SIGTRAP);
+#endif
 }

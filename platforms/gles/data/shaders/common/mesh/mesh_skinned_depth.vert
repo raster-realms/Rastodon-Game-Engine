@@ -1,5 +1,6 @@
 // made from mesh_skinned_depth.vert.slang by shader_tool, change that one
 // knows: GPU_SKIN_PALETTE_INSTANCED GPU_SKIN_TEXTURE IS_INSTANCED
+uniform vec2 retro_grid;
 uniform mat4x4  jointTransforms[64];
 uniform mat4x4 projectionMatrix;
 uniform mat4x4 viewMatrix;

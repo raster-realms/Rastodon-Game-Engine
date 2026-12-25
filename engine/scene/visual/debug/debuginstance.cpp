@@ -64,9 +64,7 @@ debug_instance::on_instance_draw(::scene::visual::material* mat)
   }
 #endif
   rend::context()->set_line_width(drawWidth);
-#if !(ENV_PLATF == cENV_WEB)
   rend::context()->set_point_size(drawWidth + 2.0f);
-#endif
 
   if (line_color_locat_ != cNPOS) {
     gl::shader::uniform3f(line_color_locat_, line_color.xyz());

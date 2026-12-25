@@ -1,5 +1,6 @@
 // made from mesh.vert.slang by shader_tool, change that one
 // knows: IS_INSTANCED
+uniform vec2 retro_grid;
 uniform mat4x4 projectionMatrix;
 uniform mat4x4 viewMatrix;
 uniform vec3 tr_pos;
@@ -72,6 +73,19 @@ MeshVaryings_0 mesh_vertex_0(vec4 pos_3, vec4 normal_1, vec3 tangent_1, vec2 tex
     vec4 seen_0 = (((view_0) * (_S5)));
     vout_0.pass_screen_pos_0 = seen_0.xyz / seen_0.w;
     vout_0.clip_0 = ((((((projection_0) * (view_0)))) * (_S5)));
+    bool _S6;
+    if((retro_grid.x) > 0.5)
+    {
+        _S6 = (vout_0.clip_0.w) > 1.5;
+    }
+    else
+    {
+        _S6 = false;
+    }
+    if(_S6)
+    {
+        vout_0.clip_0 = vec4(floor(vout_0.clip_0.xy / vout_0.clip_0.w * retro_grid + 0.5) / retro_grid, vout_0.clip_0.z / vout_0.clip_0.w, 1.0);
+    }
     return vout_0;
 }
 
@@ -97,15 +111,15 @@ layout(location = 3) in vec3 tangent;
 
 void main()
 {
-    VertexIn_0 _S6 = VertexIn_0(pos, texCoord, normal, tangent);
-    MeshVaryings_0 _S7 = mesh_vertex_0(vec4(pos, 1.0), vec4(normal, 1.0), tangent, texCoord, placement_0(_S6), viewMatrix, projectionMatrix);
-    gl_Position = _S7.clip_0;
-    pass_world_pos = _S7.pass_world_pos_0;
-    pass_screen_pos = _S7.pass_screen_pos_0;
-    pass_world_normal = _S7.pass_world_normal_0;
-    pass_world_tangent = _S7.pass_world_tangent_0;
-    pass_world_bitangent = _S7.pass_world_bitangent_0;
-    pass_tex_coord = _S7.pass_tex_coord_0;
+    VertexIn_0 _S7 = VertexIn_0(pos, texCoord, normal, tangent);
+    MeshVaryings_0 _S8 = mesh_vertex_0(vec4(pos, 1.0), vec4(normal, 1.0), tangent, texCoord, placement_0(_S7), viewMatrix, projectionMatrix);
+    gl_Position = _S8.clip_0;
+    pass_world_pos = _S8.pass_world_pos_0;
+    pass_screen_pos = _S8.pass_screen_pos_0;
+    pass_world_normal = _S8.pass_world_normal_0;
+    pass_world_tangent = _S8.pass_world_tangent_0;
+    pass_world_bitangent = _S8.pass_world_bitangent_0;
+    pass_tex_coord = _S8.pass_tex_coord_0;
     return;
 }
 

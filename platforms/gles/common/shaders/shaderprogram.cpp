@@ -3,6 +3,7 @@
 #include <engine/rend/texture.h>
 
 #include "engine/physics/clock.h"
+#include "engine/settings.h"
 #include "./gl_uniform.h"
 #include "./shader.h"
 
@@ -127,6 +128,13 @@ shader_program::bind_render_uniforms(const math::mat4* mat4_projection,
   gl::shader::uniform2f(cached_uniform_loc(UL_VIEWPORT, "viewport"),
                         *vec2_viewport);
   gl::shader::uniform3f(cached_uniform_loc(UL_CAMPOS, "campos"), *vec3_campos);
+  // (half as many big pixels as the whole screen has, across and down; 0: off)
+  math::vec2 grid(0.0f, 0.0f);
+  if (global_settings != NULL && global_settings->rendering.retro_meshes && global_settings->rendering.retro_size[1] > 0) {
+    const auto& r = global_settings->rendering;
+    grid = math::vec2(0.5f * (float)r.retro_size[0] / r.retro_fill, 0.5f * (float)r.retro_size[1]);
+  }
+  gl::shader::uniform2f(cached_uniform_loc(UL_RETRO_GRID, "retro_grid"), grid);
 }
 
 void

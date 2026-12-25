@@ -6,5 +6,6 @@
 #include "./input/keyboard.h"
 #include "./input/joystick.h"
 #include "./input/mouse.h"
+#include "./input/touch.h"
 
 #endif

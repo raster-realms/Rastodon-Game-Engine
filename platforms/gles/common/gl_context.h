@@ -95,6 +95,7 @@ public:
                           uint8* bgrOut) override;
   void active_texture(uint32 unit) override;
   void bind_texture_2d(TextureHandle texture) override;
+  depth_format shadow_depth_format() const override;
   void set_line_width(float width) override;
   void set_point_size(float size) override;
 };

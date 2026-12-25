@@ -37,6 +37,9 @@ public:
 
   static structs::string load_source_with_includes(
     const structs::string& shaderFilePath);
+  // the first lines this platform gives each shader: the version, and what the
+  // made shaders expect
+  static structs::string preamble(bool editor_mode);
 
 private:
   void load(platf::file_ifc* shaderFile);

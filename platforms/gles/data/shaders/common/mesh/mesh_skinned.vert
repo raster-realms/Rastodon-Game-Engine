@@ -1,5 +1,6 @@
 // made from mesh_skinned.vert.slang by shader_tool, change that one
 // knows: GPU_SKIN_PALETTE_INSTANCED GPU_SKIN_TEXTURE IS_INSTANCED
+uniform vec2 retro_grid;
 uniform mat4x4  jointTransforms[64];
 uniform mat4x4 projectionMatrix;
 uniform mat4x4 viewMatrix;
@@ -119,6 +120,19 @@ MeshVaryings_0 mesh_vertex_0(vec4 pos_3, vec4 normal_1, vec3 tangent_1, vec2 tex
     vec4 seen_0 = (((view_0) * (_S11)));
     vout_0.pass_screen_pos_0 = seen_0.xyz / seen_0.w;
     vout_0.clip_0 = ((((((projection_0) * (view_0)))) * (_S11)));
+    bool _S12;
+    if((retro_grid.x) > 0.5)
+    {
+        _S12 = (vout_0.clip_0.w) > 1.5;
+    }
+    else
+    {
+        _S12 = false;
+    }
+    if(_S12)
+    {
+        vout_0.clip_0 = vec4(floor(vout_0.clip_0.xy / vout_0.clip_0.w * retro_grid + 0.5) / retro_grid, vout_0.clip_0.z / vout_0.clip_0.w, 1.0);
+    }
     return vout_0;
 }
 
@@ -151,15 +165,15 @@ void main()
     vec4 pos_4;
     vec4 normal_2;
     skin_vectors_0(vec4(pos, 1.0), vec4(normal, 1.0), jointIndices, jointWeights, pos_4, normal_2);
-    VertexIn_0 _S12 = VertexIn_0(pos, texCoord, normal, tangent, jointIndices, jointWeights);
-    MeshVaryings_0 _S13 = mesh_vertex_0(pos_4, vec4(normalize(normal_2.xyz), 1.0), tangent, texCoord, placement_0(_S12), viewMatrix, projectionMatrix);
-    gl_Position = _S13.clip_0;
-    pass_world_pos = _S13.pass_world_pos_0;
-    pass_screen_pos = _S13.pass_screen_pos_0;
-    pass_world_normal = _S13.pass_world_normal_0;
-    pass_world_tangent = _S13.pass_world_tangent_0;
-    pass_world_bitangent = _S13.pass_world_bitangent_0;
-    pass_tex_coord = _S13.pass_tex_coord_0;
+    VertexIn_0 _S13 = VertexIn_0(pos, texCoord, normal, tangent, jointIndices, jointWeights);
+    MeshVaryings_0 _S14 = mesh_vertex_0(pos_4, vec4(normalize(normal_2.xyz), 1.0), tangent, texCoord, placement_0(_S13), viewMatrix, projectionMatrix);
+    gl_Position = _S14.clip_0;
+    pass_world_pos = _S14.pass_world_pos_0;
+    pass_screen_pos = _S14.pass_screen_pos_0;
+    pass_world_normal = _S14.pass_world_normal_0;
+    pass_world_tangent = _S14.pass_world_tangent_0;
+    pass_world_bitangent = _S14.pass_world_bitangent_0;
+    pass_tex_coord = _S14.pass_tex_coord_0;
     return;
 }
 

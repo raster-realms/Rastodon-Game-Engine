@@ -7,11 +7,7 @@ namespace rend {
 
 inline int depth_internal_format()
 {
-#if ENV_PLATF == cENV_WEB
   return 0x1902;
-#else
-  return 0x1902;
-#endif
 }
 
 inline int depth_component_format()

@@ -1,7 +1,7 @@
 #ifndef GAME_PLATFDEF_H_
 #define GAME_PLATFDEF_H_
 
-#include "../../platf.h"
+#include <engine/platf.h>
 
 class _DESK_FILE_: public platf::file_ifc
 {

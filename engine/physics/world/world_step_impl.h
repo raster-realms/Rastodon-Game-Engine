@@ -130,7 +130,11 @@ world::generateContacts()
 
   for (_size i = 0; i < n; ++i) {
     body* body = bodies[i];
-    if (body != NULL && body->type != body::GHOST && body->collisionResponse) {
+    if (body == NULL || body->type == body::GHOST || !body->collisionResponse) {
+      continue;
+    }
+    // (what stands still keeps its box: bodies_from_objects tells when it was moved)
+    if (body->type != body::STATIC || !body->follows_object || body->aabbNeedsUpdate) {
       body->updateAABB();
     }
   }

@@ -54,7 +54,7 @@ float falloff_0(float distSq_0, float radiusSq_0)
     return clamp(1.0 - distSq_0 / max(radiusSq_0, 9.99999997475242708e-07), 0.0, 1.0);
 }
 
-float hbao_direction_0(vec2 uv_0, vec2 dir_0, float jitter_0, vec3 originVS_0, vec3 normalVS_0, vec2 stepUV_0, float radiusSq_1, float bias_0)
+float hbao_direction_0(vec2 uv_0, vec2 dir_0, float jitter_0, vec3 origin_0, vec3 normal_0, vec2 stepUV_0, float radiusSq_1, float bias_0)
 {
     float maxContribution_0 = 0.0;
     int s_0 = 1;
@@ -100,13 +100,13 @@ float hbao_direction_0(vec2 uv_0, vec2 dir_0, float jitter_0, vec3 originVS_0, v
         {
             break;
         }
-        vec4 sampleTex_0 = (texture((screen_position), (sampleUV_0)));
+        vec4 sampleTex_0 = (textureLod((screen_position), (sampleUV_0), (0.0)));
         if((sampleTex_0.w) < 0.5)
         {
             s_0 = s_0 + 1;
             continue;
         }
-        vec3 H_0 = (((viewMatrix) * (vec4(sampleTex_0.xyz, 1.0)))).xyz - originVS_0;
+        vec3 H_0 = sampleTex_0.xyz - origin_0;
         float distSq_1 = dot(H_0, H_0);
         bool _S6;
         if(distSq_1 < 9.99999997475242708e-07)
@@ -122,7 +122,7 @@ float hbao_direction_0(vec2 uv_0, vec2 dir_0, float jitter_0, vec3 originVS_0, v
             s_0 = s_0 + 1;
             continue;
         }
-        float contrib_0 = max(dot(normalVS_0, H_0) * (inversesqrt((distSq_1))) - bias_0, 0.0) * falloff_0(distSq_1, radiusSq_1);
+        float contrib_0 = max(dot(normal_0, H_0) * (inversesqrt((distSq_1))) - bias_0, 0.0) * falloff_0(distSq_1, radiusSq_1);
         float maxContribution_1;
         if(contrib_0 > maxContribution_0)
         {
@@ -416,38 +416,36 @@ void main()
     bool skipAO_0 = (posTex_0.w) < 0.5;
     vec3 worldNormal_0 = normalize((texture((screen_normal), (pass_uv))).xyz);
     vec3 albedo_0 = (texture((screen_albedo), (pass_uv))).xyz;
-    vec3 originVS_1 = (((viewMatrix) * (vec4(worldPos_0, 1.0)))).xyz;
-    vec3 _S40 = normalize((((viewMatrix) * (vec4(worldNormal_0, 0.0)))).xyz);
-    float _S41 = max(- originVS_1.z, 0.0010000000474974513);
-    ivec2 _S42 = (textureSize((screen_position), 0));
-    vec2 _S43 = vec2(_S42);
-    vec2 fragCoord_1 = pass_uv * _S43;
-    float _S44 = max(hbao_radius, 0.0);
-    float _S45 = _S44 * _S44;
-    float _S46 = min(_S44 * 0.60000002384185791 * projectionMatrix[0][0] / _S41, 0.14000000059604645);
-    bool _S47;
+    float _S40 = max(- (((viewMatrix) * (vec4(worldPos_0, 1.0)))).z, 0.0010000000474974513);
+    ivec2 _S41 = (textureSize((screen_position), 0));
+    vec2 _S42 = vec2(_S41);
+    vec2 fragCoord_1 = pass_uv * _S42;
+    float _S43 = max(hbao_radius, 0.0);
+    float _S44 = _S43 * _S43;
+    float _S45 = min(_S43 * 0.60000002384185791 * projectionMatrix[0][0] / _S40, 0.14000000059604645);
+    bool _S46;
     if(!skipAO_0)
     {
-        _S47 = _S44 > 9.9999997473787516e-05;
+        _S46 = _S43 > 9.9999997473787516e-05;
     }
     else
     {
-        _S47 = false;
+        _S46 = false;
     }
-    if(_S47)
+    if(_S46)
     {
-        _S47 = (_S46 * _S43.x) >= 1.2000000476837158;
+        _S46 = (_S45 * _S42.x) >= 1.2000000476837158;
     }
     else
     {
-        _S47 = false;
+        _S46 = false;
     }
     float ao_0;
-    if(_S47)
+    if(_S46)
     {
-        vec2 _S48 = vec2(_S46);
-        float _S49 = interleaved_gradient_noise_0(fragCoord_1);
-        float _S50 = interleaved_gradient_noise_0(fragCoord_1 + vec2(11.0, 17.0));
+        vec2 _S47 = vec2(_S45);
+        float _S48 = interleaved_gradient_noise_0(fragCoord_1);
+        float _S49 = interleaved_gradient_noise_0(fragCoord_1 + vec2(11.0, 17.0));
         int d_1 = 0;
         ao_0 = 0.0;
         for(;;)
@@ -459,8 +457,8 @@ void main()
             {
                 break;
             }
-            float angle_0 = (float(d_1) + _S49) * 0.78539818525314331;
-            float ao_1 = ao_0 + hbao_direction_0(pass_uv, vec2(cos(angle_0), sin(angle_0)), _S50, originVS_1, _S40, _S48, _S45, hbao_bias);
+            float angle_0 = (float(d_1) + _S48) * 0.78539818525314331;
+            float ao_1 = ao_0 + hbao_direction_0(pass_uv, vec2(cos(angle_0), sin(angle_0)), _S49, worldPos_0, worldNormal_0, _S47, _S44, hbao_bias);
             d_1 = d_1 + 1;
             ao_0 = ao_1;
         }
@@ -472,8 +470,8 @@ void main()
     }
     float occlusion_0 = 1.0 - ao_0;
     vec3 ambientTerm_0 = albedo_0 * 0.029999999329447746;
-    const vec3 _S51 = vec3(0.0);
-    vec3 _S52 = max(emissionColor_0 - ambientTerm_0, _S51);
+    const vec3 _S50 = vec3(0.0);
+    vec3 _S51 = max(emissionColor_0 - ambientTerm_0, _S50);
     vec3 gi_0;
     if((gi_probe_enabled) != 0)
     {
@@ -482,7 +480,7 @@ void main()
     }
     else
     {
-        gi_0 = _S51;
+        gi_0 = _S50;
     }
     if((gi_probe_debug_show) == 1)
     {
@@ -490,7 +488,7 @@ void main()
         entryPointParam_main_fragColor_0 = pout_0.fragColor_0;
         return;
     }
-    pout_0.fragColor_0 = vec4(_S52 * occlusion_0 + ambientTerm_0 * occlusion_0 + gi_0, 1.0);
+    pout_0.fragColor_0 = vec4(_S51 * occlusion_0 + ambientTerm_0 * occlusion_0 + gi_0, 1.0);
     entryPointParam_main_fragColor_0 = pout_0.fragColor_0;
     return;
 }

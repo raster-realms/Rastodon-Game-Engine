@@ -66,8 +66,10 @@ deferred_render_ctx::pass_display(render_frame_state& frame)
       }
     }
   }
-  gl::framebuffer::render_quad(
-    shader_screen,
-    texturemaps_screen,
-    math::vec4(0.0f, 0.0f, display->width(), display->height()));
+  math::vec4 part(0.0f, 0.0f, display->width(), display->height());
+  if (global_settings != NULL) { // (its y from the bottom here)
+    const float* p = global_settings->rendering.picture_part;
+    part = math::vec4(p[0] * part.z, (1.0f - p[1] - p[3]) * part.w, p[2] * part.z, p[3] * part.w);
+  }
+  gl::framebuffer::render_quad(shader_screen, texturemaps_screen, part);
 }

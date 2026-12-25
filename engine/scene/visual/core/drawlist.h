@@ -29,6 +29,8 @@ struct view_volume
 
   view_volume(const math::mat4& view, const math::mat4& projection);
   bool sees(const math::vec3& center, float radius) const;
+  // how far ahead of the camera
+  float depth(const math::vec3& at) const;
 };
 
 class drawlist
@@ -51,11 +53,14 @@ public:
   virtual ~drawlist();
 
   // binding & drawing
+  // (seen: only the instances in view, NULL: all of them)
   virtual void draw(const gl::shader_program::program_type rendertype,
-                    const _size locmatid);
+                    const _size locmatid,
+                    const view_volume* seen = NULL);
   // nothing of it can be seen there: a mesh (not a skinned one), its few
-  // instances all outside
-  bool is_out_of_view(const view_volume& seen);
+  // instances all outside. nearest: how far off the nearest of them begins
+  // (0 for what isn't looked at)
+  bool is_out_of_view(const view_volume& seen, float& nearest);
 
   void bind_material(gl::shader_program::program_type shadertype,
                      const _size locmatid,
@@ -190,6 +195,11 @@ protected:
                              const _size count,
                              const bool setup_vertex_layout = true);
   _size pack_shadow_instances(const _size bufi, const _size num_instances);
+  // those in view, the nearest first
+  _size pack_seen_instances(const _size bufi, const _size num_instances, const view_volume& seen);
+  // a ball round an instance, middle and size: of the drawable's box
+  void instance_ball(const _size i, const math::vec3& middle, const float size, math::vec3& center, float& radius);
+  bool culls_instances() const;
   void unbind_instanced(const _size bufi, const bool teardown_vertex_layout = true);
   void setup_instanced_vertex_layout(const _size bufi);
   void teardown_instanced_vertex_layout();
@@ -254,8 +264,16 @@ protected:
   // instances data
   _size m_invisible_ptr;
   structs::list<drawable_instance::datactx> m_instances_data_buffer;
-  // scratch slab, holds the shadow casters of one buffer packed together
+  // scratch slab, holds the shadow casters, or what is in view, of one buffer packed together
   structs::list<drawable_instance::datactx> m_shadow_pack;
+  // scratch: which of a buffer are in view, and how far off
+  struct seen_instance
+  {
+    float depth;
+    _size index;
+  };
+  structs::list<seen_instance> m_seen_instances;
+  structs::list<seen_instance> m_seen_sort_room;
   structs::list<drawable_instance*> m_drawable_instances;
 
   // Reference to a list of materials, that overrides the default material refs

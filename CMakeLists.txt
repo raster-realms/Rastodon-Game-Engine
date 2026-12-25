@@ -148,7 +148,6 @@ file(GLOB ENGINE_SOURCES
   ${RASTODON_DIR}/engine/graphs/*.cpp
   ${RASTODON_DIR}/engine/structs/*.cpp
   ${RASTODON_DIR}/engine/platf/*.cpp
-  ${RASTODON_DIR}/engine/platf/desktop/*.cpp
   ${RASTODON_DIR}/engine/sound/*.cpp
   ${RASTODON_DIR}/engine/geom/*.cpp
   ${RASTODON_DIR}/engine/geom/*/*.cpp
@@ -167,11 +166,12 @@ file(GLOB ENGINE_SOURCES
   ${RASTODON_DIR}/engine/data/*/*/*.cpp
   ${RASTODON_DIR}/engine/game/*.cpp
   ${RASTODON_DIR}/engine/game/*/*.cpp
+  ${RASTODON_DIR}/platforms/common/desktop/*.cpp
   ${RASTODON_DIR}/platforms/gles/passes/*.cpp
   ${RASTODON_DIR}/platforms/gles/desktop/*.cpp
   ${RASTODON_DIR}/engine/*.cpp)
 # for a renderer of its own outside the engine: what the engine is made of
-# (with the GL platform's passes and window), and the files packed into it
+# (with the desktop's files, and the GL platform's passes and window), and the files packed into it
 set_property(GLOBAL PROPERTY RASTODON_ENGINE_SOURCES "${ENGINE_SOURCES}")
 set_property(GLOBAL PROPERTY RASTODON_PACKED_SOURCE "${RASTODON_PACKED_SOURCE}")
 add_library(rastodon STATIC ${ENGINE_SOURCES} ${RASTODON_PACKED_SOURCE})

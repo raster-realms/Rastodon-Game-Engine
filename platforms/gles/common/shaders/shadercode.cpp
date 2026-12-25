@@ -19,6 +19,33 @@ set_editor_shader_defines(bool enabled)
   s_editor_shader_defines = enabled;
 }
 
+structs::string
+shader_code::preamble(bool editor_mode)
+{
+  if (editor_mode) {
+    return structs::string("#version 330\n"
+                           "#extension GL_ARB_shader_bit_encoding : enable\n"
+                           "precision highp float;\n"
+                           "precision highp sampler2DArray;\n"
+                           "precision highp sampler2D;\n"
+                           "#define ENV_MODE_DEBUG\n");
+  }
+#if defined(ENV_MODE_DEBUG)
+  return structs::string("#version 330\n"
+                         "#extension GL_ARB_shader_bit_encoding : enable\n"
+                         "precision highp float;\n"
+                         "precision highp sampler2DArray;\n"
+                         "precision highp sampler2D;\n"
+                         "#define ENV_MODE_DEBUG\n");
+#else
+  return structs::string("#version 330\n"
+                         "#extension GL_ARB_shader_bit_encoding : enable\n"
+                         "precision mediump float;\n"
+                         "precision mediump sampler2DArray;\n"
+                         "precision mediump sampler2D;\n");
+#endif
+}
+
 shader_code::shader_code(
   const structs::string& shadname,
   const structs::string& shaderfilename,
@@ -71,7 +98,8 @@ shader_code::load(platf::file_ifc* shaderFile)
   }
 
   m_shader_code = rend::build_shader_compile_source(
-    shaderFile->filename().cstr(), m_compile_defines_map, s_editor_shader_defines);
+    shaderFile->filename().cstr(), m_compile_defines_map, s_editor_shader_defines,
+    preamble(s_editor_shader_defines).cstr());
   if (m_shader_code == NULL_STR || m_shader_code.getLength() == 0) {
     return;
   }

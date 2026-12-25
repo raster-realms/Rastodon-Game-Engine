@@ -46,12 +46,6 @@ static const int   HBAO_NUM_STEPS      = 5;
 static const float HBAO_MAX_SCREEN_R   = 0.14;
 static const float PI                  = 3.14159265358979323846;
 
-float3 fetch_view_pos(float2 uv)
-{
-  float3 worldPos = screen_position.Sample(uv).xyz;
-  return (mul(float4(worldPos, 1.0), viewMatrix)).xyz;
-}
-
 float falloff(float distSq, float radiusSq)
 {
   return clamp(1.0 - distSq / max(radiusSq, 1e-6), 0.0, 1.0);
@@ -62,11 +56,12 @@ float interleaved_gradient_noise(float2 fragCoord)
   return frac(52.9829189 * frac(dot(fragCoord, float2(0.06711056, 0.00583715))));
 }
 
+// (in the world's space: lengths and angles are the same in the camera's)
 float hbao_direction(float2 uv,
                      float2 dir,
                      float jitter,
-                     float3 originVS,
-                     float3 normalVS,
+                     float3 origin,
+                     float3 normal,
                      float2 stepUV,
                      float radiusSq,
                      float bias)
@@ -80,19 +75,18 @@ float hbao_direction(float2 uv,
       break;
     }
 
-    float4 sampleTex = screen_position.Sample(sampleUV);
+    float4 sampleTex = screen_position.SampleLevel(sampleUV, 0.0);
     if (sampleTex.w < 0.5) {
       continue; // a particle: casts no occlusion
     }
-    float3 samplePosVS = (mul(float4(sampleTex.xyz, 1.0), viewMatrix)).xyz;
-    float3 H = samplePosVS - originVS;
+    float3 H = sampleTex.xyz - origin;
     float distSq = dot(H, H);
     if (distSq < 1e-6 || distSq > radiusSq) {
       continue;
     }
 
     float invDist = rsqrt(distSq);
-    float horizonSin = dot(normalVS, H) * invDist;
+    float horizonSin = dot(normal, H) * invDist;
     horizonSin = max(horizonSin - bias, 0.0);
     float contrib = horizonSin * falloff(distSq, radiusSq);
     if (contrib > maxContribution) {
@@ -121,10 +115,7 @@ Targets main(ScreenVaryings pin)
   float3 worldNormal = normalize(screen_normal.Sample(pin.pass_uv).xyz);
   float3 albedo = screen_albedo.Sample(pin.pass_uv).xyz;
 
-  float3 originVS = (mul(float4(worldPos, 1.0), viewMatrix)).xyz;
-  float3 normalVS = normalize((mul(float4(worldNormal, 0.0), viewMatrix)).xyz);
-
-  float linearDepth = max(-originVS.z, 0.001);
+  float linearDepth = max(-(mul(float4(worldPos, 1.0), viewMatrix)).z, 0.001);
 
   float2 screenSize = float2(texture_size(screen_position));
   float2 fragCoord  = pin.pass_uv * screenSize;
@@ -145,7 +136,7 @@ Targets main(ScreenVaryings pin)
       float angle = (float(d) + n0) * angleStep;
       float2 dir = float2(cos(angle), sin(angle));
       ao += hbao_direction(
-        pin.pass_uv, dir, n1, originVS, normalVS, stepUV, aoRadiusSq, hbao_bias);
+        pin.pass_uv, dir, n1, worldPos, worldNormal, stepUV, aoRadiusSq, hbao_bias);
     }
     ao /= float(HBAO_NUM_DIRECTIONS);
     ao = clamp(ao * hbao_intensity, 0.0, 1.0);

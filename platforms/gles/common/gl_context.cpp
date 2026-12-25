@@ -449,6 +449,12 @@ gl_context::bind_texture_2d(TextureHandle texture)
   glBindTexture(GL_TEXTURE_2D, texture);
 }
 
+depth_format
+gl_context::shadow_depth_format() const
+{
+  return { consts::DEPTH_COMPONENT32F, consts::FLOAT };
+}
+
 void
 gl_context::set_line_width(float width)
 {

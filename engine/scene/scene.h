@@ -151,6 +151,18 @@ public:
   structs::list<drawlist_binding> m_draw_order;
   bool m_draw_order_old = true;
   void sort_draw_order();
+  // of those, the ones in view; those of a material the nearest first, so
+  // that they hide what is behind them before it is drawn
+  structs::list<drawlist_binding> m_seen_order;
+  // scratch: those of one material, and how far off each is
+  struct seen_binding
+  {
+    float nearest;
+    drawlist_binding bind;
+  };
+  structs::list<seen_binding> m_seen_run;
+  structs::list<seen_binding> m_seen_sort_room;
+  void find_seen_order(const ::scene::visual::view_volume& seen);
   // of those, the ones with a caster of the light whose shadows are drawn
   // (see light_culling), listed once for all its views
   structs::list<drawlist_binding> m_shadow_order;

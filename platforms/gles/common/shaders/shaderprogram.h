@@ -36,6 +36,7 @@ enum shader_uniform_loc
   UL_UI_COL_BACK = 43,
   UL_UI_COL_STROKE = 44,
   UL_UI_BOUNDS = 45,
+  UL_RETRO_GRID = 46,
   UL_UNIFORM_LOC_CACHE_SIZE = 64
 };
 

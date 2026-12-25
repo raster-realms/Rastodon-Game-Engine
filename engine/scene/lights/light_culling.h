@@ -20,6 +20,16 @@ enum shadow_pass_type
   SHADOW_PASS_ALL = 2,
 };
 
+// The part of space from where a shadow can fall into what is seen: planes along
+// the light, their normals outwards. A caster wholly outside one of them is left
+// out of a shadow map (none: all are drawn).
+struct shadow_reach
+{
+  static const int PLANES_MAX = 8;
+  int count = 0;
+  math::vec4 planes[PLANES_MAX];
+};
+
 void cull_light_casters(scene* scene, light* lght);
 void cull_colliderless_light_casters(scene* scene, light* lght);
 void refresh_light_caster_armatures(light* lght);
@@ -39,13 +49,15 @@ bool should_draw_shadow_caster(data::game_object* obj);
 bool drawlist_has_visible_shadow_casters(::scene::visual::drawlist* drwlst);
 void begin_shadow_draw_filter(light* lght,
                               shadow_pass_type passType,
-                              const geom::frustrum* frustum);
+                              const geom::frustrum* frustum,
+                              const shadow_reach* reach = NULL);
 void end_shadow_draw_filter();
 void apply_light_shadow_visibility(light* lght, shadow_pass_type passType);
 void prepare_shadow_caster_visibility(light* lght, shadow_pass_type passType);
 void prepare_shadow_caster_visibility_frustum(light* lght,
                                               shadow_pass_type passType,
-                                              const geom::frustrum& frustum);
+                                              const geom::frustrum& frustum,
+                                              const shadow_reach* reach = NULL);
 void update_light_caster_invalidation(light* lght);
 void cull_drawables_for_shadow_pass(scene* scene,
                                     light* lght,

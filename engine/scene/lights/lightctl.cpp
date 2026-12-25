@@ -136,23 +136,14 @@ create_light_shadowmap(const structs::string& name)
 {
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
     rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
-#if ENV_PLATF == cENV_WEB
+  const rend::depth_format depth = rend::context()->shadow_depth_format();
   gl::texture* tex = new gl::texture(name.cstr(),
                                      1024,
                                      1024,
                                      rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT16,
-                                     rend::consts::UNSIGNED_SHORT,
+                                     depth.internal,
+                                     depth.type,
                                      textpar_);
-#else
-  gl::texture* tex = new gl::texture(name.cstr(),
-                                     1024,
-                                     1024,
-                                     rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT32F,
-                                     rend::consts::FLOAT,
-                                     textpar_);
-#endif
   tex->configure_shadow_depth_sampler();
   return tex;
 }
@@ -164,23 +155,14 @@ create_omni_shadow_atlas(const structs::string& name)
   const int atlasH = ::scene::LIGHT_OMNI_FACE_SIZE;
   gl::texture::tex_params textpar_ = gl::texture::tex_params(
     rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::WRAP_CLAMP_TO_BORDER, rend::consts::FILTER_NEAREST, rend::consts::FILTER_NEAREST);
-#if ENV_PLATF == cENV_WEB
+  const rend::depth_format depth = rend::context()->shadow_depth_format();
   gl::texture* tex = new gl::texture(name.cstr(),
                                      atlasW,
                                      atlasH,
                                      rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT16,
-                                     rend::consts::UNSIGNED_SHORT,
+                                     depth.internal,
+                                     depth.type,
                                      textpar_);
-#else
-  gl::texture* tex = new gl::texture(name.cstr(),
-                                     atlasW,
-                                     atlasH,
-                                     rend::consts::DEPTH_COMPONENT,
-                                     rend::consts::DEPTH_COMPONENT32F,
-                                     rend::consts::FLOAT,
-                                     textpar_);
-#endif
   tex->configure_shadow_depth_sampler();
   return tex;
 }

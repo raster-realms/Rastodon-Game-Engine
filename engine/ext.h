@@ -2,10 +2,8 @@
 #define ENGINE_EXT_H_
 
 // #include "./macros.h"
+#include <stddef.h>
 #include <stdlib.h>
-#if ENV_PLATF == cENV_WIN
-#include <cstddef>
-#endif
 
 typedef signed char int8;
 typedef signed short int16;

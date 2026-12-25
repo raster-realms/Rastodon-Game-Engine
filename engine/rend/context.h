@@ -1,11 +1,19 @@
 #ifndef REND_CONTEXT_H_
 #define REND_CONTEXT_H_
 
+#include "./gl_constants.h"
 #include "./types.h"
 #include "./buffer.h"
 #include "./vertex_layout.h"
 
 namespace rend {
+
+// how a texture keeps depths
+struct depth_format
+{
+  uint32 internal;
+  uint32 type;
+};
 
 class context_ifc
 {
@@ -95,6 +103,11 @@ public:
   virtual bool cull_face_enabled() = 0;
   virtual void active_texture(uint32 unit) = 0;
   virtual void bind_texture_2d(TextureHandle texture) = 0;
+  // what the shadow maps are made of
+  virtual depth_format shadow_depth_format() const
+  {
+    return { consts::DEPTH_COMPONENT32F, consts::FLOAT };
+  }
   virtual void set_line_width(float width) = 0;
   virtual void set_point_size(float size) = 0;
   // what the window shows, width x height from its bottom left: 3 bytes a

@@ -118,11 +118,7 @@ joinPath(char* out, int outSize, const char* dir, const char* file)
     return;
   }
   if (out[n - 1] != '/' && out[n - 1] != '\\' && n + 1 < outSize) {
-#if ENV_PLATF == cENV_WIN
-    out[n] = '\\';
-#else
-    out[n] = '/';
-#endif
+    out[n] = platf::path_separator();
     out[n + 1] = '\0';
   }
   strncat(out, file != NULL ? file : "", (size_t)outSize - strlen(out) - 1);
@@ -134,11 +130,7 @@ pathEq(const char* a, const char* b)
   if (a == NULL || b == NULL) {
     return a == b;
   }
-#if ENV_PLATF == cENV_WIN
-  return _stricmp(a, b) == 0;
-#else
-  return strcmp(a, b) == 0;
-#endif
+  return platf::paths_ignore_case() ? platf::stricmp(a, b) == 0 : strcmp(a, b) == 0;
 }
 
 static bool
@@ -147,14 +139,7 @@ isAbsolutePath(const char* path)
   if (path == NULL || path[0] == '\0') {
     return false;
   }
-  if (path[0] == '/' || path[0] == '\\') {
-    return true;
-  }
-#if ENV_PLATF == cENV_WIN
-  return path[1] == ':';
-#else
-  return false;
-#endif
+  return platf::is_absolute_path(path);
 }
 
 static void
@@ -186,14 +171,14 @@ pathCmpChar(char a, char b)
   if (b == '\\') {
     b = '/';
   }
-#if ENV_PLATF == cENV_WIN
-  if (a >= 'A' && a <= 'Z') {
-    a = (char)(a - 'A' + 'a');
+  if (platf::paths_ignore_case()) {
+    if (a >= 'A' && a <= 'Z') {
+      a = (char)(a - 'A' + 'a');
+    }
+    if (b >= 'A' && b <= 'Z') {
+      b = (char)(b - 'A' + 'a');
+    }
   }
-  if (b >= 'A' && b <= 'Z') {
-    b = (char)(b - 'A' + 'a');
-  }
-#endif
   return (unsigned char)a - (unsigned char)b;
 }
 
@@ -211,6 +196,26 @@ pathPrefixEq(const char* path, const char* prefix, int prefixLen)
   return path[prefixLen] == '\0' || path[prefixLen] == '/' || path[prefixLen] == '\\';
 }
 
+// the next name between the slashes, ended in place; NULL: there are no more
+static char*
+nextPathPart(char*& at)
+{
+  while (*at == '/') {
+    ++at;
+  }
+  if (*at == '\0') {
+    return NULL;
+  }
+  char* part = at;
+  while (*at != '/' && *at != '\0') {
+    ++at;
+  }
+  if (*at == '/') {
+    *at++ = '\0';
+  }
+  return part;
+}
+
 static int
 pathPartCount(const char* path, char* scratch, int scratchSize)
 {
@@ -221,21 +226,13 @@ pathPartCount(const char* path, char* scratch, int scratchSize)
   copyBounded(scratch, scratchSize, path);
   normalizeSlashes(scratch);
   int count = 0;
-  char* ctx = NULL;
-#if ENV_PLATF == cENV_WIN
-  char* tok = strtok_s(scratch, "/", &ctx);
-#else
-  char* tok = strtok(scratch, "/");
-#endif
+  char* at = scratch;
+  char* tok = nextPathPart(at);
   while (tok != NULL) {
     if (tok[0] != '\0' && !(tok[0] == '.' && tok[1] == '\0')) {
       ++count;
     }
-#if ENV_PLATF == cENV_WIN
-    tok = strtok_s(NULL, "/", &ctx);
-#else
-    tok = strtok(NULL, "/");
-#endif
+    tok = nextPathPart(at);
   }
   return count;
 }
@@ -255,12 +252,8 @@ pathPartAt(const char* path,
   copyBounded(scratch, scratchSize, path);
   normalizeSlashes(scratch);
   int count = 0;
-  char* ctx = NULL;
-#if ENV_PLATF == cENV_WIN
-  char* tok = strtok_s(scratch, "/", &ctx);
-#else
-  char* tok = strtok(scratch, "/");
-#endif
+  char* at = scratch;
+  char* tok = nextPathPart(at);
   while (tok != NULL) {
     if (tok[0] != '\0' && !(tok[0] == '.' && tok[1] == '\0')) {
       if (count == index) {
@@ -269,11 +262,7 @@ pathPartAt(const char* path,
       }
       ++count;
     }
-#if ENV_PLATF == cENV_WIN
-    tok = strtok_s(NULL, "/", &ctx);
-#else
-    tok = strtok(NULL, "/");
-#endif
+    tok = nextPathPart(at);
   }
 }
 
@@ -352,15 +341,9 @@ relativizeFromDir(const char* fromDir, const char* toAbs, char* out, int outSize
     pathPartAt(dir, dirScratch, (int)sizeof(dirScratch), common, a, (int)sizeof(a));
     pathPartAt(
       target, targetScratch, (int)sizeof(targetScratch), common, b, (int)sizeof(b));
-#if ENV_PLATF == cENV_WIN
-    if (_stricmp(a, b) != 0) {
+    if (!pathEq(a, b)) {
       break;
     }
-#else
-    if (strcmp(a, b) != 0) {
-      break;
-    }
-#endif
     ++common;
   }
 

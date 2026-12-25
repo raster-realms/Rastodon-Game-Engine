@@ -2,6 +2,10 @@
 #include "common/lib/mesh_varyings.slang"
 #include "common/lib/transform.slang"
 
+// an old console's meshes (settings: rendering.retro_meshes): half its picture's
+// size, 0 0: off
+uniform float2 retro_grid;
+
 struct Placement
 {
   float3 pos;
@@ -34,5 +38,11 @@ MeshVaryings mesh_vertex(
   const float4 seen = mul(float4(vout.pass_world_pos, 1.0), view);
   vout.pass_screen_pos = seen.xyz / seen.w;
   vout.clip = mul(float4(vout.pass_world_pos, 1.0), mul(view, projection));
+  if (retro_grid.x > 0.5 && vout.clip.w > 1.5) { // (nearer ones are left, to be cut off at the screen's edge as ever)
+    // on the nearest big pixel; and w 1, so that what is between the corners goes
+    // evenly over the screen, not by how far off it is
+    const float2 at = vout.clip.xy / vout.clip.w;
+    vout.clip = float4(floor(at * retro_grid + 0.5) / retro_grid, vout.clip.z / vout.clip.w, 1.0);
+  }
   return vout;
 }

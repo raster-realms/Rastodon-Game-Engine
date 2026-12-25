@@ -247,6 +247,33 @@ shadow_caster_intersects_frustum(data::game_object* obj,
   return geom::collisions::arbiter::intersects(frustum, shadow_caster_world_sphere(obj));
 }
 
+// can its shadow fall where it is seen (its box or ball against the planes)
+static bool
+shadow_caster_in_reach(data::game_object* obj, const shadow_reach& reach)
+{
+  geom::collider* coll = obj->collider().ref();
+  math::vec3 center, half = cVEC_ZERO;
+  float radius = 0.0f;
+  if (coll != NULL) {
+    const geom::aabb box = coll->aabound();
+    center = (box.vmin() + box.vmax()) * 0.5f;
+    half = (box.vmax() - box.vmin()) * 0.5f;
+  } else {
+    const geom::sphere ball = shadow_caster_world_sphere(obj);
+    center = ball.basis.pos();
+    radius = ball.radius;
+  }
+  for (int i = 0; i < reach.count; ++i) {
+    const math::vec4& p = reach.planes[i];
+    const float out = p.x * center.x + p.y * center.y + p.z * center.z + p.w;
+    const float size = radius + fabsf(p.x) * half.x + fabsf(p.y) * half.y + fabsf(p.z) * half.z;
+    if (out > size) {
+      return false;
+    }
+  }
+  return true;
+}
+
 // shown for a shadow pass, only if hidden (culled from the view), and then
 // listed so clear_light_shadow_visibility hides it again after the bakes
 static void track_shadow_visible(light* lght, data::game_object* obj);
@@ -435,12 +462,13 @@ prepare_shadow_caster_visibility(light* lght, shadow_pass_type passType)
 void
 prepare_shadow_caster_visibility_frustum(light* lght,
                                          shadow_pass_type passType,
-                                         const geom::frustrum& frustum)
+                                         const geom::frustrum& frustum,
+                                         const shadow_reach* reach)
 {
   if (lght == NULL) {
     return;
   }
-  begin_shadow_draw_filter(lght, passType, &frustum);
+  begin_shadow_draw_filter(lght, passType, &frustum, reach);
 }
 
 void
@@ -914,7 +942,8 @@ static struct ShadowDrawFilterState
   shadow_pass_type passType;
   geom::frustrum frustum;
   bool use_frustum;
-} s_shadow_draw_filter = { false, NULL, SHADOW_PASS_STATIC, geom::frustrum(), false };
+  shadow_reach reach;
+} s_shadow_draw_filter = { false, NULL, SHADOW_PASS_STATIC, geom::frustrum(), false, shadow_reach() };
 
 // a new one for each shadow draw
 static unsigned int s_shadow_draw_stamp = 0;
@@ -953,7 +982,8 @@ should_draw_shadow_caster(data::game_object* obj)
     ::scene::visual::drawable_instance* inst = obj->drawable_inst().ref();
     if (inst->shadow_draw_stamp != s_shadow_draw_stamp) { // (asked a few times each draw)
       inst->shadow_draw_stamp = s_shadow_draw_stamp;
-      inst->shadow_drawn = shadow_caster_intersects_frustum(obj, s_shadow_draw_filter.frustum);
+      inst->shadow_drawn = shadow_caster_intersects_frustum(obj, s_shadow_draw_filter.frustum) &&
+                           shadow_caster_in_reach(obj, s_shadow_draw_filter.reach);
     }
     return inst->shadow_drawn;
   }
@@ -987,7 +1017,8 @@ drawlist_has_visible_shadow_casters(::scene::visual::drawlist* drwlst)
 void
 begin_shadow_draw_filter(light* lght,
                          shadow_pass_type passType,
-                         const geom::frustrum* frustum)
+                         const geom::frustrum* frustum,
+                         const shadow_reach* reach)
 {
   ++s_shadow_draw_stamp;
   s_shadow_draw_filter.active = lght != NULL;
@@ -997,6 +1028,7 @@ begin_shadow_draw_filter(light* lght,
   if (frustum != NULL) {
     s_shadow_draw_filter.frustum = *frustum;
   }
+  s_shadow_draw_filter.reach = reach != NULL ? *reach : shadow_reach();
 }
 
 void

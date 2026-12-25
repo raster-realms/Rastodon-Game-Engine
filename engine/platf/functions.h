@@ -88,6 +88,14 @@ bool
 ensure_directory_exists(const char* path);
 bool
 ensure_directory_for_file(const char* filePath);
+// paths: what the system writes between folders, whether it takes A.txt and
+// a.txt for one file, and whether a path is a whole one (/a, C:\a)
+char
+path_separator();
+bool
+paths_ignore_case();
+bool
+is_absolute_path(const char* path);
 bool
 file_modification_time(const char* filename, int64* out_mtime_seconds);
 platf::file_ifc*
@@ -98,6 +106,9 @@ discardFile(platf::file_ifc* file);
 // platf
 void
 printgl();
+// stops in the debugger, where there is one
+void
+debug_break();
 
 }
 
