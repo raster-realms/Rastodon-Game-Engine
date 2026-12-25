@@ -1,0 +1,5 @@
+# what the program's library shows: the system starts it there
+{
+  global: ANativeActivity_onCreate;
+  local: *;
+};

@@ -1,3 +1,4 @@
+#include "../macros.h"
 #include "./pointers.h"
 
 #ifdef ENV_HAS_DEBUG

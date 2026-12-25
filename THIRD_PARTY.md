@@ -33,3 +33,4 @@ Code that started from another project and was changed for the engine. Each such
 | What | Used by | Licence |
 |---|---|---|
 | [Slang](https://github.com/shader-slang/slang) (`slangc`) | `platforms/common/slang/shader_tool`, only to remake the shaders from their `.slang` sources | Apache 2.0 with LLVM exception |
+| `native_app_glue` of the [Android NDK](https://developer.android.com/ndk) | `platforms/android`, compiled into a game for Android from the NDK | Apache 2.0 |

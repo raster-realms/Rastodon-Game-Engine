@@ -7,6 +7,8 @@ cmake_minimum_required(VERSION 3.16)
 #   rastodon_rend_gl[_debug]   the GL backend, linked by the engine
 #   shader_tool, shaders       the GLSL made from the Slang shaders
 #   rastodon_dll               the engine as one dynamic library (not built by default)
+#   rastodon_es3[_debug]       the engine for the browser or an Android phone, in
+#                              place of rastodon (configured with Emscripten or the NDK)
 #
 # and, for who takes it in: RASTODON_DIR, RASTODON_PACKED_SOURCE,
 # RASTODON_RUNTIME_DLLS and rastodon_copy_runtime_dlls(<target>).
@@ -94,7 +96,13 @@ set_target_properties(shader_tool PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIR
 if (RASTODON_OS STREQUAL "lin")
   target_link_libraries(shader_tool -lpthread)
 endif()
-find_program(SLANGC slangc HINTS ${CMAKE_BINARY_DIR}/_deps/slang/bin)
+# (the tool is a program of the desktop: the browser's and the phones' builds use
+# the shaders as they were made last)
+if (EMSCRIPTEN OR ANDROID)
+  set(SLANGC OFF)
+else()
+  find_program(SLANGC slangc HINTS ${CMAKE_BINARY_DIR}/_deps/slang/bin)
+endif()
 set(GLES_DATA_DIR ${RASTODON_DIR}/platforms/gles/data)
 set(SLANG_GLOBS ${GLES_DATA_DIR}/*.slang)
 foreach(DIR ${RASTODON_SHADER_DATA_DIRS})
@@ -226,6 +234,14 @@ function(rastodon_copy_runtime_dlls TARGET_NAME)
       VERBATIM)
   endif()
 endfunction()
+
+#THE BROWSER AND ANDROID
+# there the engine draws with OpenGL ES 3, and the desktop's isn't built
+if (EMSCRIPTEN OR ANDROID)
+  set_target_properties(rastodon rastodon_debug rastodon_rend_gl rastodon_rend_gl_debug shader_tool
+    PROPERTIES EXCLUDE_FROM_ALL ON)
+  add_subdirectory(platforms/gles/es3)
+endif()
 
 # for who takes the engine in
 get_directory_property(RASTODON_PARENT PARENT_DIRECTORY)
