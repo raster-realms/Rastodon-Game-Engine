@@ -4,7 +4,6 @@
 #include "./og_instance.h"
 #include "../object_link.h"
 
-#include "../../../conf.h"
 #include "../../../game/og/og_helpers.h"
 #include "../../../macros.h"
 #include "../../../platf/functions.h"

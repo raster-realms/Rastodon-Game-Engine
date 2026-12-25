@@ -1,7 +1,6 @@
 #ifndef ENGINE_GEOM_COLLIDER_H_
 #define ENGINE_GEOM_COLLIDER_H_
 
-#include "../../../conf.h"
 #include "../../../math.h"
 // #include "../contact.h"
 #include "../../../data/objects.h"

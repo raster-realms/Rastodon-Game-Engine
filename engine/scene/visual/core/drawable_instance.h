@@ -159,6 +159,16 @@ public:
     math::vec4 m_editor_params;
 #endif
 
+    // how an editor marks it (0: not at all); only drawn with debug
+    inline void set_highlight(const float style)
+    {
+#ifdef ENV_MODE_DEBUG
+      m_editor_params.y = style;
+#else
+      (void)style;
+#endif
+    }
+
     inline void set_from_basis(const math::basis& bas)
     {
       m_pos = bas.pos();

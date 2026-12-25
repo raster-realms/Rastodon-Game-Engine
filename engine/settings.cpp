@@ -20,13 +20,6 @@ settings::settings()
 
 settings* global_settings = NULL;
 
-#ifdef ENV_HAS_PROFILING
-
-#define CUTE_TIME_IMPLEMENTATION
-#include "./3rdparty/cute_headers/cute_time.h"
-#include "./ext.h"
-#include "./math.h"
-
 // profiling
 
 bool profiling::enabled = false;
@@ -35,6 +28,26 @@ float profiling::momentary_values[timer_ids::TIMERS_SIZE] = {};
 float profiling::mean_values[timer_ids::TIMERS_SIZE] = { 1.0f };
 float profiling::last_frame_values[timer_ids::TIMERS_SIZE] = {};
 int profiling::frames_measured = 0;
+
+#ifdef ENV_HAS_PROFILING
+
+#define CUTE_TIME_IMPLEMENTATION
+#include "./3rdparty/cute_headers/cute_time.h"
+
+void
+profiling::start()
+{
+  if (!enabled) {
+    enabled = true;
+    frames_measured = 0;
+  }
+}
+
+void
+profiling::stop()
+{
+  enabled = false;
+}
 
 void
 profiling::time_start(float& timevar)

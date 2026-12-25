@@ -211,11 +211,6 @@ texture::imagedata_init_str(uint8* str, _size strsiz)
   m_height = hgth;
 
   // determine type and format
-  /*
-  #if ENV_PLATF == cENV_WEB
-    m_format = m_internalformat = (comp == 3) ? GL_RGB8 : ((comp == 4) ?
-  GL_RGBA8 : GL_ALPHA8); #endif
- */
   m_format = m_internalformat =
     (comp == 3) ? GL_RGB : ((comp == 4) ? GL_RGBA : GL_ALPHA);
   m_type = GL_UNSIGNED_BYTE;

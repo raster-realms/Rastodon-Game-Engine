@@ -9,12 +9,15 @@
 #ifdef _WIN32
 #include <crtdbg.h>
 #include <direct.h>
+#include <io.h>
 #include <errno.h>
 #include <sys/stat.h>
 #else
 #include <errno.h>
+#include <dirent.h>
 #include <signal.h>
 #include <strings.h>
+#include <unistd.h>
 #include <sys/stat.h>
 #endif
 
@@ -432,6 +435,87 @@ platf::file_modification_time(const char* filename, int64* out_mtime_seconds)
   }
   *out_mtime_seconds = (int64)st.st_mtime;
   return true;
+}
+
+// . and .., the folder itself and the one above
+static bool
+is_dots(const char* name)
+{
+  return name[0] == '.' && (name[1] == '\0' || (name[1] == '.' && name[2] == '\0'));
+}
+
+bool
+platf::list_folder(const char* path, folder_entry_function entry, void* user)
+{
+#ifdef _WIN32
+  if (path == NULL || path[0] == '\0') {
+    return false;
+  }
+  const std::string all = std::string(path) + "/*";
+  struct __finddata64_t found;
+  const intptr_t search = _findfirst64(all.c_str(), &found);
+  if (search == -1) {
+    return false;
+  }
+  do {
+    if (is_dots(found.name)) {
+      continue;
+    }
+    platf::folder_entry e;
+    e.name = found.name;
+    e.is_folder = (found.attrib & _A_SUBDIR) != 0;
+    e.size = (int64)found.size;
+    e.modified = (int64)found.time_write;
+    entry(e, user);
+  } while (_findnext64(search, &found) == 0);
+  _findclose(search);
+  return true;
+#else
+  DIR* dir = path != NULL ? opendir(path) : NULL;
+  if (dir == NULL) {
+    return false;
+  }
+  while (struct dirent* found = readdir(dir)) {
+    if (is_dots(found->d_name)) {
+      continue;
+    }
+    struct stat st;
+    if (fstatat(dirfd(dir), found->d_name, &st, 0) != 0) {
+      continue;
+    }
+    platf::folder_entry e;
+    e.name = found->d_name;
+    e.is_folder = S_ISDIR(st.st_mode);
+    e.size = (int64)st.st_size;
+    e.modified = (int64)st.st_mtime;
+    entry(e, user);
+  }
+  closedir(dir);
+  return true;
+#endif
+}
+
+bool
+platf::is_folder(const char* path)
+{
+  struct stat st;
+  return path != NULL && stat(path, &st) == 0 && (st.st_mode & S_IFMT) == S_IFDIR;
+}
+
+void
+platf::current_folder(char* out, uint32 out_size)
+{
+  if (out == NULL || out_size == 0) {
+    return;
+  }
+#ifdef _WIN32
+  const char* path = _getcwd(out, (int)out_size);
+#else
+  const char* path = getcwd(out, out_size);
+#endif
+  if (path == NULL) {
+    out[0] = '\0';
+  }
 }
 
 platf::file_ifc*

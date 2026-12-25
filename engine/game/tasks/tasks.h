@@ -76,12 +76,6 @@ public:
   // void process_tasks(const double budget);//this will run with the computed
   // task weights
 
-#ifdef ENV_ALLOW_PRECISE_TIMMING
-  void process_tasks(const double total_dt);
-
-  structs::list<double> m_task_average_dt_by_type;
-#endif
-
   structs::list<task*> m_tasks_queue;
 
   // tasks allocators

@@ -1,6 +1,5 @@
 ﻿#include "./og_instance.h"
 
-#include "../../../conf.h"
 #include "../../../game/game.h"
 #include "../../../geom/transform.h"
 #include "../../../macros.h"

@@ -2,7 +2,6 @@
 #define ENGINE_SETTINGS_H_
 
 #include "./dll.h"
-#include "./conf.h"
 
 #include "./structs/string.h"
 
@@ -137,7 +136,6 @@ public:
 
 extern ENGINE_DATA settings* global_settings;
 
-#ifdef ENV_HAS_PROFILING
 class profiling
 {
 public:
@@ -175,6 +173,11 @@ public:
     TIMERS_SIZE = 29
   };
 
+#ifdef ENV_HAS_PROFILING
+  // it measures nothing until start(), and again after stop()
+  static void start();
+  static void stop();
+
   static void time_start(float& timevar);
   static void time_end(float& timevar);
   // ends a time started with time_start, and adds it to the frame's timer
@@ -184,6 +187,16 @@ public:
   static void end_frame();
 
   static void compute_mean_values();
+#else
+  // a build without the timing: the calls compile to nothing
+  static inline void start() {}
+  static inline void stop() {}
+  static inline void time_start(float&) {}
+  static inline void time_end(float&) {}
+  static inline void time_add(float&, timer_ids) {}
+  static inline void end_frame() {}
+  static inline void compute_mean_values() {}
+#endif
 
   static ENGINE_DATA bool enabled;
 
@@ -195,7 +208,5 @@ public:
   // of a frame, so last_frame_values is whole from 2 on
   static ENGINE_DATA int frames_measured;
 };
-
-#endif
 
 #endif

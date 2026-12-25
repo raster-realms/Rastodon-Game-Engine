@@ -32,6 +32,9 @@ namespace platf
     bool isClosed() {return m_isClosed;}
     virtual void init()=0;
     virtual void update()=0;
+    // calls frame until it returns false. A platform that asks for each frame
+    // itself, such as a browser, may never return from here
+    virtual void run(bool (*frame)());
     virtual void setCursorPos(const int x, const int y)=0;
     virtual math::vec2 getMousePos(bool norm= true)=0;
 

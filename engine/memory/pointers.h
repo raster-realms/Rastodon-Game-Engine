@@ -5,6 +5,7 @@
 #include "../ext.h"
 
 #ifdef ENV_HAS_DEBUG
+// how many shared objects are alive (an sp's copies are one)
 extern ENGINE_DATA _size m_count_SP;
 #endif
 
@@ -52,9 +53,6 @@ public:
     : pData(other.pData)
     , reference(other.reference)
   {
-#ifdef ENV_HAS_DEBUG
-    m_count_SP++;
-#endif
     reference->add_ref();
   }
 

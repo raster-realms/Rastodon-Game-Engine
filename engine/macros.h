@@ -3,9 +3,8 @@
 
 #include <signal.h>
 
-#include "./conf.h"
+#include <stdio.h>
 
-#include "./constants.h"
 #include "./platf/functions.h"
 
 #define mLOG(typ, ...)                                                         \

@@ -21,4 +21,10 @@ namespace platf
   }
   display::~display(){}
 
+  void display::run(bool (*frame)())
+  {
+    while (frame()) {
+    }
+  }
+
 }

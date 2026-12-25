@@ -98,6 +98,23 @@ bool
 is_absolute_path(const char* path);
 bool
 file_modification_time(const char* filename, int64* out_mtime_seconds);
+// folders: calls entry for each file and folder in it, but not for . and ..;
+// false if it can't be read
+struct folder_entry
+{
+  const char* name;
+  bool is_folder;
+  int64 size;
+  int64 modified; // in seconds, as file_modification_time's
+};
+typedef void (*folder_entry_function)(const folder_entry& entry, void* user);
+bool
+list_folder(const char* path, folder_entry_function entry, void* user);
+bool
+is_folder(const char* path);
+// the one the program was started in; "" if it isn't known
+void
+current_folder(char* out, uint32 out_size);
 platf::file_ifc*
 openFile(const char* filename, const char* mode);
 void

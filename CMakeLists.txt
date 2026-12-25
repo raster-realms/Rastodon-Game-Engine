@@ -23,12 +23,16 @@ set(RASTODON_SHADER_DATA_DIRS "${RASTODON_SHADER_DATA_DIRS}" CACHE STRING
   "Data folders of games whose .slang shaders are made into GLSL as well")
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
-  set(RASTODON_PLATF 200)
   set(RASTODON_OS win)
 elseif (${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-  set(RASTODON_PLATF 100)
   set(RASTODON_OS lin)
 endif()
+
+# OFF: the timing of a frame's steps is not compiled at all
+option(RASTODON_PROFILING "Compile the profiling in" ON)
+# ON: the engine counts its shared objects (m_count_SP, engine/memory/pointers.h),
+# in the release engine too
+option(RASTODON_HAS_DEBUG "Compile the debugging counters in" OFF)
 
 #WHAT EVERY PART SEES
 # includes are from the repository's top: <engine/...>, <platforms/...>
@@ -36,7 +40,12 @@ add_library(rastodon_rend INTERFACE)
 target_include_directories(rastodon_rend INTERFACE
   ${RASTODON_DIR}
   ${RASTODON_DIR}/engine/3rdparty/kuba_zip)
-target_compile_definitions(rastodon_rend INTERFACE ENV_PLATF=${RASTODON_PLATF})
+if (RASTODON_PROFILING)
+  target_compile_definitions(rastodon_rend INTERFACE ENV_HAS_PROFILING=1)
+endif()
+if (RASTODON_HAS_DEBUG)
+  target_compile_definitions(rastodon_rend INTERFACE ENV_HAS_DEBUG=1)
+endif()
 if (RASTODON_OS STREQUAL "win")
   target_include_directories(rastodon_rend INTERFACE
     ${RASTODON_DIR}/platforms/common/3rdparty/SDL2/win/include

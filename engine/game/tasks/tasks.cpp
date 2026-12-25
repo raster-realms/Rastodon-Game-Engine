@@ -55,19 +55,6 @@ task_runner::task_runner()
   , m_done_tasks(0)
 {}
 
-#ifdef ENV_ALLOW_PRECISE_TIMMING
-
-void
-task_runner::process_tasks(const double total_dt)
-{
-  float t_total = total_dt;
-  float dt_task = 0;
-
-  ASSERT(false); // not implemented
-}
-
-#endif
-
 void
 task_runner::process_tasks_by_count(_size numtasks)
 {
