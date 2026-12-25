@@ -4,22 +4,18 @@
 
 # Rastodon Game Engine
 
-If you wish to contribute, write to [team@raster-realms.com](mailto:team@raster-realms.com).
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/O5V42B9WB4)
-
 A small C++11 game engine for 3D games, and the core of the [Rastodon GDK](https://github.com/raster-realms/Rastodon-Game-Development-Kit), by [Raster Realms](https://raster-realms.com/).
 
 To make a game, start with the GDK: it is the engine's friendly face, with a manual. This repository is the engine under it, and the GDK takes it as a submodule.
 
 ## Platforms
 
-| Platform | Draws with | Built with |
-|---|---|---|
-| 🪟 Windows | OpenGL | Visual Studio 2019 or newer |
-| 🐧 Linux | OpenGL | GCC or Clang |
-| 🌐 The browser | WebGL 2 | [Emscripten](https://emscripten.org) |
-| 🤖 Android 8 or newer | OpenGL ES 3 | the Android NDK |
+| Platform             | Draws with  | Built with                           |
+| -------------------- | ----------- | ------------------------------------ |
+| 🪟 Windows            | OpenGL      | Visual Studio 2019 or newer          |
+| 🐧 Linux              | OpenGL      | GCC or Clang                         |
+| 🌐 The browser        | WebGL 2     | [Emscripten](https://emscripten.org) |
+| 🤖 Android 8 or newer | OpenGL ES 3 | the Android NDK                      |
 
 How to build for the browser and Android: [platforms](platforms/README.md).
 
@@ -32,12 +28,19 @@ How to build for the browser and Android: [platforms](platforms/README.md).
   - `android/`: an Android phone's window, input, sound and files.
   - `common/slang/`: the tool that makes the GLSL shaders from their Slang sources.
 
-## Features
+## Support
+
+Feedback and support are appreciated. Tell us what you make with it, what is missing and what gets in your way, in the [issues](https://github.com/raster-realms/Rastodon-Game-Engine/issues). And if you like the work, you can support it:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/O5V42B9WB4)
+
+If you wish to contribute as a developer, write to [team@raster-realms.com](mailto:team@raster-realms.com).
+
+## List of Features
 
 - 🎬 **Scenes and objects**: a scene of nodes with transforms, objects described in JSON, and object graphs that link them for gameplay.
 - 📦 **Assets**: models in `.m3d`, textures, fonts, materials and asset lists in JSON, loaded from files or from zip packs; the engine's own files are packed into it.
 - 🖼️ **Rendering**: render pipelines described in JSON, made of passes. It comes with a deferred pipeline (G-buffer, lights, shadows, ambient occlusion and probe lighting, bloom, antialiasing) and a simple forward one, and a game can add passes of its own.
-- 🎨 **Shaders**: GLSL made from Slang sources, with variants chosen by compile defines.
 - 💡 **Lights**: point, directional and sun lights, with shadows and light culling.
 - ✨ **Effects**: particles, trails, billboards and decals.
 - 🏃 **Animation**: skeletal animation with clips to play, loop and blend.
